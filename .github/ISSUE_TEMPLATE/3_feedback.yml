@@ -1,15 +1,15 @@
 name: 💬 Feedback
-description: Praise, criticism, questions / Lob, Kritik, Fragen
+description: Lob, Kritik, Fragen / Praise, criticism, questions
 labels: [feedback]
 body:
   - type: markdown
     attributes:
       value: |
-        English or German, both are fine. Everything here is public, so please leave out names, addresses and passwords.
+        Hier ist alles öffentlich, also bitte keine Namen, Adressen oder Passwörter. Deutsch oder Englisch, beides ist gut.
 
-        Deutsch oder Englisch, beides ist gut. Hier ist alles öffentlich, also bitte keine Namen, Adressen oder Passwörter.
+        Everything here is public, so please leave out names, addresses and passwords. German or English, both are fine.
   - type: textarea
     id: feedback
     attributes:
-      label: What would you like to tell us? / Was möchtest du loswerden?
+      label: Was möchtest du loswerden? / What would you like to tell us?
     validations: {required: true}

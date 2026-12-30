@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an TankSpotter. Die Versionen folgen [Semantic Ve
 
 ## [Unveröffentlicht]
 
+## [0.2.1] – 2026-12-30
+
+### Geändert
+- Anleitung und Formulare zeigen Deutsch zuerst, die englische Anleitung ist verlinkt.
+
 ## [0.2.0] – 2026-12-30
 
 ### Neu
@@ -30,6 +35,7 @@ Alle nennenswerten Änderungen an TankSpotter. Die Versionen folgen [Semantic Ve
 
 - Erste Version: Füllstand aus Gaszähler und Lieferbelegen, Selbsteichung, Prognose, Verbrauch, Kosten, eigener Anteil, zwei Warnsensoren und Karte.
 
-[Unveröffentlicht]: https://github.com/Piiisler/TankSpotter/compare/0.2.0...HEAD
+[Unveröffentlicht]: https://github.com/Piiisler/TankSpotter/compare/0.2.1...HEAD
+[0.2.1]: https://github.com/Piiisler/TankSpotter/releases/tag/0.2.1
 [0.2.0]: https://github.com/Piiisler/TankSpotter/releases/tag/0.2.0
 [0.1.0]: https://github.com/Piiisler/TankSpotter/commit/bb8dccf

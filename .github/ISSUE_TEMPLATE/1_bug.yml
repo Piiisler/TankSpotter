@@ -1,37 +1,37 @@
-name: 🐞 Bug / Fehler
-description: Something does not work / Etwas funktioniert nicht
+name: 🐞 Fehler / Bug
+description: Etwas funktioniert nicht / Something does not work
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        English or German, both are fine. Everything here is public, so please leave out names, addresses and passwords.
+        Hier ist alles öffentlich, also bitte keine Namen, Adressen oder Passwörter. Deutsch oder Englisch, beides ist gut.
 
-        Deutsch oder Englisch, beides ist gut. Hier ist alles öffentlich, also bitte keine Namen, Adressen oder Passwörter.
+        Everything here is public, so please leave out names, addresses and passwords. German or English, both are fine.
   - type: textarea
     id: problem
     attributes:
-      label: What happens, and what did you expect? / Was passiert, und was hast du erwartet?
-      description: A screenshot helps, just drop it here. / Ein Bild hilft, einfach hier hineinziehen.
+      label: Was passiert, und was hast du erwartet? / What happens, and what did you expect?
+      description: Ein Bild hilft, einfach hier hineinziehen. / A screenshot helps, just drop it here.
     validations: {required: true}
   - type: input
     id: version
     attributes:
-      label: Version of TankSpotter / Version von TankSpotter
-      description: Settings › Marketplace / Einstellungen › Marketplace
+      label: Version von TankSpotter / Version of TankSpotter
+      description: Einstellungen › Marketplace / Settings › Marketplace
       placeholder: "1.2.3"
     validations: {required: true}
   - type: input
     id: homeassistant
     attributes:
-      label: Version of Home Assistant / Version von Home Assistant
-      description: Settings › About / Einstellungen › Über
+      label: Version von Home Assistant / Version of Home Assistant
+      description: Einstellungen › Über / Settings › About
       placeholder: "2026.12.4"
     validations: {required: true}
   - type: textarea
     id: more
     attributes:
-      label: Diagnostics or log / Diagnose oder Protokoll
+      label: Diagnose oder Protokoll / Diagnostics or log
       description: |
-        Optional, but it helps a lot. Settings › Devices & services › TankSpotter › three dots › Download diagnostics
         Freiwillig, hilft aber sehr. Einstellungen › Geräte & Dienste › TankSpotter › drei Punkte › Diagnose herunterladen
+        Optional, but it helps a lot. Settings › Devices & services › TankSpotter › three dots › Download diagnostics
