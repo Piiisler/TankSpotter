@@ -14,7 +14,8 @@ async def async_get_config_entry_diagnostics(
     m = entry.runtime_data
     e = m.engine
     return {
-        "settings": dict(entry.data),
+        # The names of entities often tell where and with whom somebody lives.
+        "settings": {k: True if k.endswith("_entity") and v else v for k, v in entry.data.items()},
         "readings": {"count": len(m.readings), "last": m.readings[-20:]},
         "sensor": {"raw": m.raw, "offset": m.offset, "watched": m.watched, "silent_days": m.silent_days},
         "swaps": m.swaps,

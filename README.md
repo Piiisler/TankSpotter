@@ -65,8 +65,14 @@ Then add the card **TankSpotter** to a dashboard (`type: custom:tankspotter-card
 
 `tankspotter.add_delivery`, `tankspotter.set_meter`, `tankspotter.swap_meter` and `tankspotter.get_statistics`
 
+## Bugs, wishes, feedback
+
+[**Tell us here**](https://github.com/Piiisler/TankSpotter/issues/new/choose) and pick what fits. All you need is a free GitHub account. You also find the link in the card, in the book.
+
+For bugs, the diagnostics help: **Settings › Devices & services › TankSpotter › three dots › Download diagnostics**. They contain no names of entities, but your settings, meter readings and deliveries.
+
 ## Privacy
 
 Everything is calculated in your Home Assistant, without an account and without a cloud.
 
-[Changelog](CHANGELOG.md) (German) · [Report a problem](https://github.com/Piiisler/TankSpotter/issues) · [MIT licence](LICENSE)
+[Changelog](CHANGELOG.md) (German) · [MIT licence](LICENSE)

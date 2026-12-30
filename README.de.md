@@ -75,8 +75,14 @@ In einer Simulation mit 600 erfundenen Häusern lag der Füllstand im Mittel run
 
 Mehr zum Rechenweg: [So rechnet TankSpotter](docs/rechenweg.md)
 
+## Fehler, Wünsche, Feedback
+
+[**Hier melden**](https://github.com/Piiisler/TankSpotter/issues/new/choose) und aussuchen, was passt. Du brauchst nur ein kostenloses GitHub-Konto. Den Link findest du auch in der Karte im Tankbuch.
+
+Bei Fehlern hilft die Diagnose: **Einstellungen › Geräte & Dienste › TankSpotter › drei Punkte › Diagnose herunterladen**. Namen von Entitäten stehen nicht darin, deine Einstellungen, Zählerstände und Lieferungen schon.
+
 ## Datenschutz
 
 TankSpotter rechnet komplett in deinem Home Assistant, ohne Konto und ohne Cloud.
 
-[Änderungen](CHANGELOG.md) · [Fehler melden](https://github.com/Piiisler/TankSpotter/issues) · [MIT-Lizenz](LICENSE)
+[Änderungen](CHANGELOG.md) · [MIT-Lizenz](LICENSE)

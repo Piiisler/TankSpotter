@@ -14,7 +14,8 @@ Alle nennenswerten Änderungen an TankSpotter. Die Versionen folgen [Semantic Ve
 - Zählertausch: Der alte Stand wird abgeschlossen, der neue Zähler zählt weiter.
 - Falsch eingetragene Zählerstände und Preise lassen sich löschen.
 - Hinweis, wenn der Zähler drei Tage lang nichts meldet oder eine ausgewählte Entität fehlt.
-- Tabelle mit Monaten und Lieferungen speichern (CSV) und Diagnosedaten herunterladen.
+- Tabelle mit Monaten und Lieferungen speichern (CSV) und Diagnosedaten herunterladen, ohne Namen von Entitäten.
+- Fehler, Wünsche und Feedback lassen sich über einfache Formulare melden. Der Link steht in der Karte im Tankbuch.
 
 ### Geändert
 - Die Warnung „Verbrauch ungewöhnlich hoch“ braucht jetzt echte Außentemperaturen. Ohne sie gab es zu oft falschen Alarm.

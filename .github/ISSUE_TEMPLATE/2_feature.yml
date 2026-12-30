@@ -1,0 +1,15 @@
+name: 💡 Feature request / Wunsch
+description: An idea for TankSpotter / Eine Idee für TankSpotter
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or German, both are fine. Everything here is public, so please leave out names, addresses and passwords.
+
+        Deutsch oder Englisch, beides ist gut. Hier ist alles öffentlich, also bitte keine Namen, Adressen oder Passwörter.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and what for? / Was wünschst du dir, und wofür?
+    validations: {required: true}
