@@ -1,0 +1,13 @@
+{
+  "domain": "tankspotter",
+  "name": "TankSpotter",
+  "codeowners": ["@Piiisler"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "recorder", "websocket_api"],
+  "documentation": "https://github.com/Piiisler/TankSpotter",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Piiisler/TankSpotter/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

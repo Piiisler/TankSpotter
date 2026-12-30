@@ -1,0 +1,254 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up a tank",
+        "description": "TankSpotter calculates the level from receipts and the gas meter. It is no measuring device and no gas detector.",
+        "data": {
+          "name": "Name",
+          "capacity": "Tank size",
+          "warn_percent": "Warn at",
+          "meter_entity": "Gas meter",
+          "start_percent": "Known level",
+          "start_time": "When was that?",
+          "start_meter": "Meter at that moment",
+          "meter_now": "Meter right now"
+        },
+        "data_description": {
+          "capacity": "The whole tank, not the filling limit",
+          "warn_percent": "The sensor “Level low” turns on at this level",
+          "meter_entity": "Leave empty to enter the meter by hand",
+          "start_percent": "Best taken from the last receipt",
+          "start_meter": "Leave empty if the level is from right now and your meter is a sensor",
+          "meter_now": "With a sensor: matches it to the real meter"
+        },
+        "sections": {
+          "better": {
+            "name": "Calculate better (optional)",
+            "data": {
+              "temperature_entity": "Outdoor temperature",
+              "annual_kwh": "Yearly consumption on the bill",
+              "kwh_per_m3": "Energy per m³ on the bill",
+              "surcharge_percent": "Other heating costs as a surcharge",
+              "high_percent": "Consumption unusually high from"
+            },
+            "data_description": {
+              "temperature_entity": "Important for forecast and warning. Needs long-term statistics",
+              "annual_kwh": "Helps the forecast in the first year",
+              "kwh_per_m3": "Leave empty to calculate with propane",
+              "surcharge_percent": "Only needed without yearly amounts in the card",
+              "high_percent": "This much more than the weather explains"
+            }
+          },
+          "own": {
+            "name": "Own part in a house with several homes (optional)",
+            "data": {
+              "heat_entity": "Own heat meter",
+              "area_percent": "Part of the floor area",
+              "heat_ratio": "Measured heat per kWh of gas"
+            },
+            "data_description": {
+              "area_percent": "Your area divided by the area of the house",
+              "heat_ratio": "Heat of all homes divided by the gas, both are on the heating bill"
+            }
+          }
+        }
+      },
+      "reconfigure": {
+        "title": "Change the tank",
+        "data": {
+          "name": "Name",
+          "capacity": "Tank size",
+          "warn_percent": "Warn at",
+          "meter_entity": "Gas meter"
+        },
+        "data_description": {
+          "capacity": "The whole tank, not the filling limit",
+          "warn_percent": "The sensor “Level low” turns on at this level",
+          "meter_entity": "Leave empty to enter the meter by hand"
+        },
+        "sections": {
+          "better": {
+            "name": "Calculate better (optional)",
+            "data": {
+              "temperature_entity": "Outdoor temperature",
+              "annual_kwh": "Yearly consumption on the bill",
+              "kwh_per_m3": "Energy per m³ on the bill",
+              "surcharge_percent": "Other heating costs as a surcharge",
+              "high_percent": "Consumption unusually high from"
+            },
+            "data_description": {
+              "temperature_entity": "Important for forecast and warning. Needs long-term statistics",
+              "annual_kwh": "Helps the forecast in the first year",
+              "kwh_per_m3": "Leave empty to calculate with propane",
+              "surcharge_percent": "Only needed without yearly amounts in the card",
+              "high_percent": "This much more than the weather explains"
+            }
+          },
+          "own": {
+            "name": "Own part in a house with several homes (optional)",
+            "data": {
+              "heat_entity": "Own heat meter",
+              "area_percent": "Part of the floor area",
+              "heat_ratio": "Measured heat per kWh of gas"
+            },
+            "data_description": {
+              "area_percent": "Your area divided by the area of the house",
+              "heat_ratio": "Heat of all homes divided by the gas, both are on the heating bill"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "future": "That is in the future.",
+      "meter_needed": "The meter reading for that moment is missing.",
+      "meter_order": "The reading does not fit the entries before or after it."
+    },
+    "abort": {
+      "reconfigure_successful": "Saved"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "level": {
+        "name": "Level"
+      },
+      "volume": {
+        "name": "Content"
+      },
+      "consumption": {
+        "name": "Consumption per day"
+      },
+      "warn_date": {
+        "name": "Warning level reached on"
+      },
+      "days_left": {
+        "name": "Days to the warning level"
+      },
+      "meter": {
+        "name": "Meter"
+      },
+      "last_delivery": {
+        "name": "Last delivery"
+      },
+      "cost_month": {
+        "name": "Cost this month"
+      },
+      "cost_year": {
+        "name": "Cost this year"
+      },
+      "own_cost_year": {
+        "name": "Own cost this year (estimated)"
+      },
+      "co2_year": {
+        "name": "CO₂ this year"
+      },
+      "factor": {
+        "name": "Conversion"
+      }
+    },
+    "binary_sensor": {
+      "low": {
+        "name": "Level low"
+      },
+      "high": {
+        "name": "Consumption unusually high"
+      }
+    }
+  },
+  "exceptions": {
+    "future": {
+      "message": "That is in the future."
+    },
+    "meter_needed": {
+      "message": "The meter reading for that moment is missing."
+    },
+    "meter_order": {
+      "message": "The reading does not fit the entries before or after it."
+    },
+    "percent_needed": {
+      "message": "The level afterwards is missing. Without it there is no known start."
+    },
+    "unknown_fill": {
+      "message": "This delivery does not exist any more."
+    },
+    "last_fill": {
+      "message": "One known level has to stay."
+    },
+    "not_loaded": {
+      "message": "TankSpotter is not loaded."
+    },
+    "meter_jump": {
+      "message": "That much gas cannot have been used in this time. Maybe a typo?"
+    }
+  },
+  "services": {
+    "add_delivery": {
+      "name": "Enter a delivery",
+      "description": "Enters a receipt.",
+      "fields": {
+        "time": {
+          "name": "Time",
+          "description": "Empty = now"
+        },
+        "liters": {
+          "name": "Litres delivered",
+          "description": "From the receipt"
+        },
+        "percent": {
+          "name": "Level afterwards",
+          "description": "From the receipt"
+        },
+        "meter": {
+          "name": "Meter",
+          "description": "Empty = from the history"
+        },
+        "cost": {
+          "name": "Price",
+          "description": "Total of the delivery"
+        },
+        "entry_id": {
+          "name": "Tank",
+          "description": "Only needed with several tanks"
+        }
+      }
+    },
+    "set_meter": {
+      "name": "Enter the meter",
+      "description": "Enters the reading of the gas meter.",
+      "fields": {
+        "value": {
+          "name": "Meter",
+          "description": "In m³"
+        },
+        "time": {
+          "name": "Time",
+          "description": "Empty = now"
+        },
+        "entry_id": {
+          "name": "Tank",
+          "description": "Only needed with several tanks"
+        }
+      }
+    },
+    "get_statistics": {
+      "name": "Get statistics",
+      "description": "Consumption and costs of a period.",
+      "fields": {
+        "start": {
+          "name": "From",
+          "description": "Empty = a year ago"
+        },
+        "end": {
+          "name": "To",
+          "description": "Empty = today"
+        },
+        "entry_id": {
+          "name": "Tank",
+          "description": "Only needed with several tanks"
+        }
+      }
+    }
+  }
+}

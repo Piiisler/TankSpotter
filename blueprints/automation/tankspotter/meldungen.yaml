@@ -1,0 +1,33 @@
+blueprint:
+  name: TankSpotter – Tank melden
+  description: >-
+    Führt eine Aktion aus, wenn der Warnstand erreicht ist oder das Haus deutlich mehr Gas
+    verbraucht, als das Wetter erklärt. In den Aktionen steht der fertige Text als
+    „{{ text }}“ bereit. TankSpotter ist kein Gaswarner.
+  domain: automation
+  source_url: https://github.com/Piiisler/TankSpotter/blob/main/blueprints/automation/tankspotter/meldungen.yaml
+  input:
+    niedrig:
+      name: Füllstand niedrig
+      selector: {entity: {filter: {integration: tankspotter, domain: binary_sensor}}}
+    hoch:
+      name: Verbrauch ungewöhnlich hoch
+      selector: {entity: {filter: {integration: tankspotter, domain: binary_sensor}}}
+    fuellstand:
+      name: Füllstand
+      selector: {entity: {filter: {integration: tankspotter, domain: sensor}}}
+    aktion:
+      name: Was soll passieren?
+      selector: {action: }
+mode: queued
+trigger_variables:
+  niedrig: !input niedrig
+triggers:
+  - {trigger: state, entity_id: !input niedrig, from: "off", to: "on", for: "00:30:00", id: niedrig}
+  - {trigger: state, entity_id: !input hoch, from: "off", to: "on", for: "00:30:00", id: hoch}
+variables:
+  hoch: !input hoch
+  fuellstand: !input fuellstand
+  text: >-
+    {% if trigger.id == 'niedrig' %}Der Tank ist noch zu {{ states(fuellstand) | float(0) | round(0) | int }} % voll. Bitte Nachschub bestellen.{% else %}Gasverbrauch {{ state_attr(hoch, 'deviation_percent') }} % höher als bei diesem Wetter üblich: {{ state_attr(hoch, 'liters_per_day') }} statt {{ state_attr(hoch, 'expected_per_day') }} Liter am Tag.{% endif %}
+actions: !input aktion

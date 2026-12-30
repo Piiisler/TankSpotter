@@ -1,0 +1,6 @@
+pytest-homeassistant-custom-component==0.13.375
+habluetooth==7.1.2
+SQLAlchemy==2.0.54
+fnv-hash-fast==2.0.3
+psutil-home-assistant==0.0.1
+ruff

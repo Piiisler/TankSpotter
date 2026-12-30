@@ -1,0 +1,278 @@
+/* TankSpotter card: level, consumption, costs and deliveries of one tank.
+ * type: custom:tankspotter-card
+ * Optional: title, entry_id (only needed with more than one tank) */
+const TEXT = {
+  de: {
+    tabs: { now: "Übersicht", use: "Verbrauch", cost: "Kosten", book: "Tankbuch" }, of: (a, b) => `etwa ${a} von ${b} Litern`, setup: "TankSpotter ist noch nicht eingerichtet oder startet gerade.",
+    perDay: "Verbrauch", lDay: (n) => `${n} Liter am Tag`, week: "Letzte 7 Tage", reach: (p) => `${p} % erreicht`, between: (a, b) => `zwischen ${a} und ${b}`, reached: "Jetzt", never: "Noch nicht absehbar",
+    meter: "Zählerstand", conv: "Umrechnung", lm3: (n) => `${n} Liter je m³`, own: "Aus deinen Belegen berechnet", guess: "Angenommen, wird ab der zweiten Lieferung genauer", low: "Füllstand niedrig", high: (n) => `${n} % mehr Verbrauch, als das Wetter erklärt`, highNote: "TankSpotter ist kein Gaswarner. Bei Gasgeruch sofort raus und Hilfe rufen.",
+    curve: "Füllstand", past: "berechnet", ahead: "Prognose", warn: "Warnstand", enter: "Eintragen", addFill: "Beleg", addMeter: "Zählerstand",
+    units: { liters: "Liter", m3: "m³", kwh: "kWh" }, year: "Jahr", before: "Vorjahr", days: "Tage", total: "Gesamt", month: "Pro Monat", none: "Für dieses Jahr gibt es noch keine Werte.", temp: "Verbrauch und Außentemperatur", tempNote: "Jeder Punkt ist ein Tag, die Linie ist das, was TankSpotter erwartet.", noTemp: "Dafür braucht TankSpotter einen Außensensor. Du kannst ihn unter Geräte & Dienste › TankSpotter › Neu konfigurieren ergänzen.", dayL: "Liter am Tag", season: "Heizperiode", seasonNote: "Juli bis Juni", co2: "CO₂", part: (n) => `${n} Tage erfasst`,
+    gas: "Gas", extra: "Weitere Heizkosten", all: "Zusammen", perKwh: "Alles in allem je kWh", mine: "Dein Anteil (geschätzt)", mineNote: "Ersetzt keine Heizkostenabrechnung", noPrice: "Trag einen Gaspreis ein, dann rechnet TankSpotter die Kosten aus.", editCost: "Preise und Nebenkosten",
+    fill: "Lieferung", first: "Bekannter Füllstand", after: (n) => `danach ${n} %`, noFills: "Noch keine Lieferung eingetragen.", est: "Zählerstand berechnet", doubtful: "Passt nicht zum Zähler, bitte prüfen", back: "Zurück", save: "Speichern", cancel: "Abbrechen", del: "Löschen", sure: "Wirklich löschen?", edit: "Bearbeiten",
+    f: { time: "Datum und Uhrzeit", liters: "Gelieferte Liter", percent: "Füllstand danach in %", meter: "Zählerstand in m³", meterHint: "Leer lassen, dann rechnet TankSpotter ihn aus dem Verlauf", cost: "Preis der Lieferung", costHint: "Freiwillig, der ganze Betrag", value: "Was zeigt der Zähler?", valueHint: "In m³, gern mit Nachkommastellen", price: "Gaspreis in ct je kWh", since: "Gültig ab", forYear: "Weitere Heizkosten für", hist: "Bisherige Preise", from: (d) => `ab ${d}`, extraNote: "Beträge für das ganze Jahr und das ganze Haus. TankSpotter verteilt sie auf die Tage und rechnet damit weiter, bis du ein neues Jahr einträgst." },
+    kinds: { billing: "Verbrauchsabrechnung", rental: "Gerätemiete", power: "Betriebsstrom", maintenance: "Wartung", other: "Sonstiges" },
+    e: { future: "Das liegt in der Zukunft.", meter_order: "Der Zählerstand passt nicht zu den Einträgen davor oder danach.", meter_jump: "So viel Gas kann in dieser Zeit nicht verbraucht worden sein. Vielleicht vertippt?", percent_needed: "Der Füllstand danach fehlt noch.", meter_needed: "Für diesen Zeitpunkt fehlt der Zählerstand.", last_fill: "Ein bekannter Füllstand muss bleiben.", unauthorized: "Das dürfen nur Administratoren.", number: "Bitte Zahlen prüfen.", failed: "Das hat nicht geklappt." },
+  },
+  en: {
+    tabs: { now: "Overview", use: "Consumption", cost: "Costs", book: "Book" }, of: (a, b) => `about ${a} of ${b} litres`, setup: "TankSpotter is not set up yet or still starting.",
+    perDay: "Consumption", lDay: (n) => `${n} litres per day`, week: "Last 7 days", reach: (p) => `${p} % reached`, between: (a, b) => `between ${a} and ${b}`, reached: "Now", never: "Not foreseeable yet",
+    meter: "Meter", conv: "Conversion", lm3: (n) => `${n} litres per m³`, own: "Calculated from your receipts", guess: "Assumed, gets better from the second delivery on", low: "Level low", high: (n) => `${n} % more consumption than the weather explains`, highNote: "TankSpotter is no gas detector. If you smell gas, get out and call for help.",
+    curve: "Level", past: "calculated", ahead: "forecast", warn: "warning level", enter: "Enter", addFill: "Receipt", addMeter: "Meter",
+    units: { liters: "Litres", m3: "m³", kwh: "kWh" }, year: "Year", before: "Year before", days: "days", total: "Total", month: "Per month", none: "No values for this year yet.", temp: "Consumption and outdoor temperature", tempNote: "Each dot is a day, the line is what TankSpotter expects.", noTemp: "TankSpotter needs an outdoor sensor for this. Add it under Devices & services › TankSpotter › Reconfigure.", dayL: "Litres per day", season: "Heating season", seasonNote: "July to June", co2: "CO₂", part: (n) => `${n} days recorded`,
+    gas: "Gas", extra: "Other heating costs", all: "Together", perKwh: "All in all per kWh", mine: "Your part (estimated)", mineNote: "Does not replace a heating bill", noPrice: "Enter a gas price and TankSpotter calculates the costs.", editCost: "Prices and other costs",
+    fill: "Delivery", first: "Known level", after: (n) => `then ${n} %`, noFills: "No delivery entered yet.", est: "meter calculated", doubtful: "Does not match the meter, please check", back: "Back", save: "Save", cancel: "Cancel", del: "Delete", sure: "Really delete?", edit: "Edit",
+    f: { time: "Date and time", liters: "Litres delivered", percent: "Level afterwards in %", meter: "Meter in m³", meterHint: "Leave empty and TankSpotter takes it from the history", cost: "Price of the delivery", costHint: "Optional, the whole amount", value: "What does the meter show?", valueHint: "In m³, decimals are welcome", price: "Gas price in ct per kWh", since: "Valid from", forYear: "Other heating costs for", hist: "Prices so far", from: (d) => `from ${d}`, extraNote: "Amounts for the whole year and the whole house. TankSpotter spreads them over the days and goes on with them until you enter a new year." },
+    kinds: { billing: "Billing service", rental: "Meter rental", power: "Electricity", maintenance: "Maintenance", other: "Other" },
+    e: { future: "That is in the future.", meter_order: "The reading does not fit the entries before or after it.", meter_jump: "That much gas cannot have been used in this time. Maybe a typo?", percent_needed: "The level afterwards is missing.", meter_needed: "The meter reading for that moment is missing.", last_fill: "One known level has to stay.", unauthorized: "Only administrators may do this.", number: "Please check the numbers.", failed: "That did not work." },
+  },
+};
+const BLUE = "#3f8cff", AMBER = "#ffb02e", GREEN = "#30d158", RED = "#ff5d6c", GREY = "#8e8e93";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const CSS = `
+:host{display:block;container-type:inline-size;--line:var(--divider-color,rgba(127,127,127,.3));--dim:var(--secondary-text-color,#a5a5aa);--fill:rgba(127,127,127,.14)}
+*{box-sizing:border-box}ha-card{overflow:hidden;font-size:14px;line-height:1.35}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary-color,#0091ff);outline-offset:2px}
+.kopf{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}.kopf>ha-icon{color:${BLUE};--mdc-icon-size:26px;flex:none}.kopf .t{flex:1;min-width:0}.kopf b{display:block;font-size:1.05rem}.dim{color:var(--dim);font-size:.86rem}
+.pill{border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 14px;font-weight:600;font-size:.86rem;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;--mdc-icon-size:18px}.pill.voll{background:var(--primary-color,#0091ff);border-color:transparent;color:#fff}.pill.rot{border-color:${RED};color:${RED}}.pill:disabled{opacity:.5}
+.wahl{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 0}.wahl .pill[aria-pressed=true]{background:var(--fill);border-color:var(--dim)}
+.gross{display:flex;align-items:baseline;gap:10px;padding:16px 16px 0}.gross b{font-size:2.3rem;line-height:1;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:12px;border-radius:6px;background:var(--fill);margin:12px 16px 22px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}.bar u{position:absolute;top:-3px;width:2px;height:18px;background:${RED}}.bar small{position:absolute;top:17px;transform:translateX(-50%);color:var(--dim);font-size:.75rem;white-space:nowrap}
+.hin{display:flex;gap:10px;margin:14px 16px 0;padding:10px 14px;border-radius:12px;border:1px solid ${RED}88;background:${RED}22;--mdc-icon-size:22px}.hin b{display:block}
+.z{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 16px;padding:10px 0;border-top:1px solid var(--line)}.z:first-child{border-top:0}.z>div:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.z .dim{display:block;font-weight:400}.z.sum b,.z.sum>div:last-child{font-size:1.05rem}
+.di{padding:16px 16px 8px}.di>.k{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:8px}.di svg{display:block;width:100%;overflow:visible}.di text{fill:var(--dim);font-size:11px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--dim)}.leg span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:middle}.leg span.q::before{width:9px;height:9px}
+.kz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px 0}.kz div{background:var(--fill);border-radius:12px;padding:10px 14px;min-width:0}.kz b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kz small{color:var(--dim);font-size:.78rem}
+.mon{display:flex;justify-content:center;align-items:center;gap:10px;padding:14px 0 0;font-weight:600}.mon span{min-width:90px;text-align:center}.mon button{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;text-align:center;font-size:1.15rem;line-height:1}.mon button:disabled{opacity:.35;cursor:default}
+.leer{padding:26px 18px;text-align:center;color:var(--dim)}.fuss{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px 16px}.ab{height:12px}
+.li button{display:flex;width:100%;justify-content:space-between;gap:12px;align-items:center;text-align:left}.warn{color:${AMBER}}
+.fo{padding:4px 16px 16px}.f{display:block;margin-top:14px}.f b{display:block;font-size:.92rem}.f em{display:block;font-style:normal;color:var(--dim);font-size:.82rem}.f input,.f select{width:100%;height:42px;margin-top:6px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--fill);font-size:16px}.f option{color:#111;background:#fff}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:end}.fehl{margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid ${RED};color:${RED}}h4{margin:20px 0 0;font-size:.95rem}
+@container (max-width:460px){.wahl{gap:6px}.wahl .pill{padding:0 11px;font-size:.82rem}.zwei{grid-template-columns:1fr}.kz{gap:8px}.kz div{padding:9px 10px}.kz b{font-size:1.02rem}.kopf .pill span{display:none}.kopf .pill{padding:0 9px}}`;
+
+/* "2.450" is two thousand in German, "4321.75" and "4321,75" are decimals everywhere */
+export function parseNumber(text) {
+  let s = String(text ?? "").replace(/[\s'’]/g, "");
+  if (!s) return null;
+  const comma = s.lastIndexOf(","), dot = s.lastIndexOf(".");
+  if (comma >= 0 && dot >= 0) s = comma > dot ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+  else if (/^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, "");
+  else s = s.replace(",", ".");
+  return /^\d+(\.\d*)?$/.test(s) ? Number(s) : NaN;
+}
+
+class TankSpotterCard extends HTMLElement {
+  static getStubConfig() { return {}; }
+  setConfig(config) {
+    this._c = config || {}; this._tab = "now"; this._unit = "liters"; this._form = null; this._year = null;
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: "open" });
+      this.shadowRoot.addEventListener("click", (e) => this._click(e));
+      this.shadowRoot.addEventListener("change", (e) => { if (e.target.name === "year") { this._keep(); this._form.year = e.target.value; this._form.values = this._extras(e.target.value); this._draw(); } });
+      this.shadowRoot.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") this._save(); });
+    }
+    this._start();
+  }
+  set hass(h) { this._h = h; this._start(); }
+  connectedCallback() {
+    this._size ??= new ResizeObserver(() => { if (Math.abs((this._w || 0) - this.offsetWidth) > 8 && !this._form) this._draw(); });
+    this._size.observe(this); this._start();
+  }
+  disconnectedCallback() { this._size?.disconnect(); this._drop()?.then((off) => off()).catch(() => {}); }
+  getCardSize() { return 9; }
+  getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
+
+  /* The connection came back: subscribe afresh, TankSpotter may still be starting */
+  _ready = () => { this._drop(); this._start(); };
+  _drop() { clearTimeout(this._again); this._link?.removeEventListener?.("ready", this._ready); this._link = null; const s = this._sub; this._sub = null; return s; }
+  _start() {
+    if (this._sub || !this._h || !this._c || !this.isConnected) return;
+    const msg = { type: "tankspotter/subscribe", ...(this._c.entry_id && { entry_id: this._c.entry_id }) };
+    const sub = (this._sub = this._h.connection.subscribeMessage((d) => { if (this._sub === sub) { this._d = d; if (!this._form) this._draw(); } }, msg, { resubscribe: false }));
+    this._link = this._h.connection; this._link.addEventListener?.("ready", this._ready);
+    sub.catch(() => {
+      if (this._sub !== sub) return;
+      this._drop(); if (!this._d) this._html(`<div class="leer">${this._t.setup}</div>`);
+      this._again = setTimeout(() => this._start(), 10000);
+    });
+  }
+
+  get _lang() { return this._h?.locale?.language || this._h?.language || "en"; }
+  get _t() { return TEXT[this._lang.slice(0, 2)] || TEXT.en; }
+  get _zone() { return this._h?.config?.time_zone; }
+  _n(v, n = 0) { return v == null ? "–" : Number(v).toLocaleString(this._lang, { minimumFractionDigits: n, maximumFractionDigits: n }); }
+  _money(v, n = 2) { return v == null ? "–" : Number(v).toLocaleString(this._lang, { style: "currency", currency: this._d.currency || "EUR", minimumFractionDigits: n, maximumFractionDigits: n }); }
+  _date(v, o = { day: "2-digit", month: "2-digit", year: "numeric" }) { return typeof v === "string" ? new Date(`${v}T12:00:00Z`).toLocaleDateString(this._lang, { ...o, timeZone: "UTC" }) : new Date(v * 1000).toLocaleDateString(this._lang, { ...o, timeZone: this._zone }); }
+  _mon(i) { return new Date(Date.UTC(2030, i, 15)).toLocaleDateString(this._lang, { month: "narrow", timeZone: "UTC" }); }
+  _local(ts) { return new Date(ts * 1000).toLocaleString("sv-SE", { timeZone: this._zone }).slice(0, 16).replace(" ", "T"); }
+
+  _html(body) {
+    const d = this._d, t = this._t;
+    const sub = d?.liters != null ? t.of(this._n(d.liters), this._n(d.capacity)) : "";
+    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card><div class="kopf"><ha-icon icon="mdi:propane-tank"></ha-icon><div class="t"><b>${esc(this._c.title || d?.name || "TankSpotter")}</b><span class="dim">${sub}</span></div>${d && !this._form ? `<button class="pill" data-do="meter" aria-label="${t.addMeter}"><ha-icon icon="mdi:counter"></ha-icon><span>${t.addMeter}</span></button><button class="pill" data-do="fill" aria-label="${t.addFill}"><ha-icon icon="mdi:receipt-text-plus-outline"></ha-icon><span>${t.addFill}</span></button>` : ""}</div>${body}</ha-card>`;
+  }
+  _draw() {
+    if (!this._d) return;
+    this._w = this.offsetWidth;
+    if (this._form) return this._html(this[`_form_${this._form.kind}`]());
+    const t = this._t;
+    this._html(`<div class="wahl">${Object.entries(t.tabs).map(([k, v]) => `<button class="pill" data-do="tab" data-v="${k}" aria-pressed="${this._tab === k}">${v}</button>`).join("")}</div>${this[`_tab_${this._tab}`]()}`);
+  }
+  _row(a, b, sub, right, cls = "") { return `<div class="z ${cls}"><div>${cls === "sum" ? `<b>${a}</b>` : a}${sub ? `<span class="dim">${sub}</span>` : ""}</div><div>${b}${right ? `<span class="dim">${right}</span>` : ""}</div></div>`; }
+
+  /* --- overview --- */
+  _tab_now() {
+    const d = this._d, t = this._t, r = d.reach, p = d.percent, low = p != null && p <= d.warn;
+    const color = low ? RED : p <= d.warn + 10 ? AMBER : GREEN;
+    let h = "";
+    if (d.unusual?.high) h += `<div class="hin"><ha-icon icon="mdi:fire-alert"></ha-icon><div><b>${t.high(this._n(d.unusual.percent))}</b><span class="dim">${t.highNote}</span></div></div>`;
+    if (low) h += `<div class="hin"><ha-icon icon="mdi:tanker-truck"></ha-icon><div><b>${t.low}</b></div></div>`;
+    h += `<div class="gross"><b>${this._n(p)} %</b><span class="dim">± ${this._n(Math.max(1, d.spread || 0))}</span></div><div class="bar"><i style="width:${Math.min(100, p || 0)}%;background:${color}"></i><u style="left:${d.warn}%"></u><small style="left:${d.warn}%">${this._n(d.warn)} %</small></div>`;
+    const span = r.early && r.late && r.early !== r.late ? t.between(this._date(r.early, { day: "2-digit", month: "2-digit" }), this._date(r.late, { day: "2-digit", month: "2-digit" })) : "";
+    h += `<div>${this._row(t.reach(this._n(d.warn)), low ? t.reached : r.likely ? this._date(r.likely) : t.never, low ? "" : span)}${this._row(t.perDay, d.per_day == null ? "–" : t.lDay(this._n(d.per_day)), t.week)}${d.meter ? this._row(t.meter, `${this._n(d.meter[1], 2)} m³`, this._date(d.meter[0])) : ""}${this._row(t.conv, t.lm3(this._n(d.factor, 2)), d.calibrated ? t.own : t.guess)}</div>`;
+    return h + this._curve() + `<div class="ab"></div>`;
+  }
+  _curve() {
+    const d = this._d, t = this._t, all = [...d.curve, ...d.path];
+    if (all.length < 3) return "";
+    const W = Math.max(260, (this._w || 500) - 34), H = 170, L = 30, B = 18, a = all[0][0], z = all[all.length - 1][0];
+    const x = (v) => L + ((v - a) / (z - a || 1)) * (W - L), y = (v) => 6 + (1 - v / 100) * (H - B - 6);
+    const line = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join("");
+    const past = line(d.curve), last = d.curve[d.curve.length - 1];
+    let grid = "";
+    for (const v of [0, 50, 100]) grid += `<path d="M${L} ${y(v)}H${W}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    const n = W < 420 ? 3 : 5;
+    for (let i = 0; i < n; i++) { const v = a + ((z - a) * i) / (n - 1); grid += `<text x="${x(v)}" y="${H - 2}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${this._date(v, z - a > 3e7 ? { month: "short", year: "2-digit" } : { day: "numeric", month: "short" })}</text>`; }
+    return `<div class="di"><div class="k"><b>${t.curve} in %</b><div class="leg"><span style="--c:${BLUE}">${t.past}</span><span style="--c:${AMBER}">${t.ahead}</span><span style="--c:${RED}">${t.warn}</span></div></div><svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${t.curve}">${grid}<path d="${past}L${x(last[0])} ${y(0)}L${x(a)} ${y(0)}Z" fill="${BLUE}" opacity=".16"/><path d="${past}" fill="none" stroke="${BLUE}" stroke-width="2.5" stroke-linejoin="round"/>${d.path.length ? `<path d="${line([last, ...d.path])}" fill="none" stroke="${AMBER}" stroke-width="2.5" stroke-dasharray="6 5"/>` : ""}<path d="M${L} ${y(d.warn)}H${W}" stroke="${RED}" stroke-dasharray="3 4"/></svg></div>`;
+  }
+
+  /* --- consumption --- */
+  _years() { return [...new Set(Object.keys(this._d.months).map((k) => +k.slice(0, 4)))].sort(); }
+  _pick() { const y = this._years(); if (!y.includes(this._year)) this._year = y[y.length - 1]; return this._year; }
+  _sum(keys, k) { let s = null; for (const m of keys) { const v = this._d.months[m]?.[k]; if (v != null) s = (s || 0) + v; } return s; }
+  _keys(y) { return Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, "0")}`); }
+  _switch() { const y = this._pick(), all = this._years(); return `<div class="mon"><button data-do="year" data-v="-1" aria-label="${y - 1}" ${all.includes(y - 1) ? "" : "disabled"}>‹</button><span>${y ?? ""}</span><button data-do="year" data-v="1" aria-label="${y + 1}" ${all.includes(y + 1) ? "" : "disabled"}>›</button></div>`; }
+  /* Bars per month: parts are stacked, the year before stands beside them */
+  _bars(y, parts, before, unit) {
+    const W = Math.max(260, (this._w || 500) - 34), H = 150, B = 18, T = 14, m = this._d.months, keys = this._keys(y);
+    const own = keys.map((k) => parts.map(([p]) => m[k]?.[p] || 0)), old = before ? this._keys(y - 1).map((k) => m[k]?.[before] || 0) : [];
+    const top = Math.max(1e-9, ...own.map((v) => v.reduce((a, b) => a + b, 0)), ...old), slot = W / 12, some = old.some((v) => v > 0), bw = Math.min(26, slot * (some ? 0.36 : 0.62));
+    let s = `<path d="M0 ${H - B}H${W}" stroke="var(--line)"/><text x="0" y="10">${unit(top)}</text>`;
+    keys.forEach((k, i) => {
+      const c = slot * (i + 0.5); let y0 = H - B;
+      if (some && old[i]) { const h = (old[i] / top) * (H - B - T); s += `<rect x="${c - bw - 1}" y="${y0 - h}" width="${bw}" height="${h}" rx="3" fill="${GREY}" opacity=".55"><title>${unit(old[i])}</title></rect>`; }
+      own[i].forEach((v, j) => { const h = (v / top) * (H - B - T); if (h > 0) { y0 -= h; s += `<rect x="${some ? c + 1 : c - bw / 2}" y="${y0}" width="${bw}" height="${Math.max(1, h)}" rx="3" fill="${parts[j][1]}"><title>${unit(v)}</title></rect>`; } });
+      s += `<text x="${c}" y="${H - 3}" text-anchor="middle">${this._mon(i)}</text>`;
+    });
+    return [`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${this._t.month}">${s}</svg>`, some];
+  }
+  _tab_use() {
+    const t = this._t, d = this._d, y = this._pick();
+    if (!y) return `<div class="leer">${t.none}</div>`;
+    const u = this._unit, name = t.units[u], keys = this._keys(y), fmt = (v) => `${this._n(v)} ${name}`;
+    const [svg, some] = this._bars(y, [[u, BLUE]], u, fmt);
+    const seasons = {};
+    for (const k of Object.keys(d.months)) { const yy = +k.slice(0, 4), s = +k.slice(5) >= 7 ? yy : yy - 1; (seasons[s] ||= []).push(k); }
+    const rows = Object.entries(seasons).reverse().slice(0, 4).map(([s, ks]) => this._row(`${s}/${String(+s + 1).slice(2)}`, fmt(this._sum(ks, u)), t.part(this._n(this._sum(ks, "days"))))).join("");
+    return `${this._switch()}<div class="kz"><div><small>${name}</small><b>${this._n(this._sum(keys, u))}</b></div><div><small>${t.before}</small><b>${this._n(this._sum(this._keys(y - 1), u))}</b>${(this._sum(this._keys(y - 1), "days") ?? 365) < 360 ? `<small>${this._n(this._sum(this._keys(y - 1), "days"))} ${t.days}</small>` : ""}</div><div><small>${t.co2}</small><b>${this._n(this._sum(keys, "co2"))} kg</b></div></div>
+<div class="wahl">${Object.entries(t.units).map(([k, v]) => `<button class="pill" data-do="unit" data-v="${k}" aria-pressed="${u === k}">${v}</button>`).join("")}</div>
+<div class="di"><div class="k"><b>${t.month}</b><div class="leg"><span class="q" style="--c:${BLUE}">${y}</span>${some ? `<span class="q" style="--c:${GREY}">${y - 1}</span>` : ""}</div></div>${svg}</div>${this._cloud()}
+<div class="di" style="padding-bottom:0"><div class="k"><b>${t.season}</b><span class="dim">${t.seasonNote}</span></div></div><div>${rows}</div><div class="ab"></div>`;
+  }
+  _cloud() {
+    const t = this._t, d = this._d, pts = d.days.filter((p) => p[2] !== false && p[3] > 0.99);
+    const head = `<div class="di"><div class="k"><b>${t.temp}</b></div>`;
+    if (pts.length < 2 || !d.model) return `${head}<div class="dim">${t.noTemp}</div></div>`;
+    const W = Math.max(260, (this._w || 500) - 34), H = 180, L = 30, B = 32, f = (c) => d.model[0] + d.model[1] * Math.max(0, 15 - c);
+    const lo = Math.floor(Math.min(0, ...pts.map((p) => p[2])) / 5) * 5, hi = Math.max(20, Math.ceil(Math.max(...pts.map((p) => p[2])) / 5) * 5), top = Math.max(f(lo), ...pts.map((p) => p[1])) * 1.05;
+    const x = (v) => L + ((v - lo) / (hi - lo)) * (W - L - 8), y = (v) => 6 + (1 - v / top) * (H - B - 6);
+    let s = "";
+    for (let c = lo; c <= hi; c += 5) s += `<text x="${x(c)}" y="${H - B + 15}" text-anchor="middle">${c}°</text>`;
+    for (const v of [0, top / 2, top]) s += `<path d="M${L} ${y(v)}H${W}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${this._n(v)}</text>`;
+    s += `<path d="M${x(lo)} ${y(f(lo))}L${x(15)} ${y(f(15))}L${x(hi)} ${y(f(hi))}" fill="none" stroke="${AMBER}" stroke-width="2.5"/>`;
+    s += pts.map((p) => `<circle cx="${x(p[2]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="4" fill="${BLUE}" opacity=".75"><title>${this._date(p[0])}: ${this._n(p[2], 1)} °C, ${this._n(p[1])} l</title></circle>`).join("");
+    return `${head}<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${t.temp}">${s}</svg><div class="dim">${t.dayL}. ${t.tempNote}</div></div>`;
+  }
+
+  /* --- costs --- */
+  _tab_cost() {
+    const t = this._t, d = this._d, y = this._pick(), foot = `<div class="fuss"><button class="pill" data-do="costs"><ha-icon icon="mdi:cash-edit"></ha-icon>${t.editCost}</button></div>`;
+    if (d.price == null || !y) return `<div class="leer">${t.noPrice}</div>${foot}`;
+    const keys = this._keys(y), gas = this._sum(keys, "gas"), extra = this._sum(keys, "extra"), all = this._sum(keys, "cost"), kwh = this._sum(keys, "kwh"), own = this._sum(keys, "own_cost");
+    const [svg] = this._bars(y, [["gas", BLUE], ["extra", AMBER]], null, (v) => this._money(v, 0));
+    return `${this._switch()}<div class="di"><div class="k"><b>${t.month}</b><div class="leg"><span class="q" style="--c:${BLUE}">${t.gas}</span><span class="q" style="--c:${AMBER}">${t.extra}</span></div></div>${svg}</div>
+<div>${this._row(t.gas, this._money(gas), `${this._n(kwh)} kWh`)}${this._row(t.extra, this._money(extra))}${this._row(t.all, this._money(all), "", "", "sum")}${kwh ? this._row(t.perKwh, `${this._n((all / kwh) * 100, 1)} ct`) : ""}${own != null ? this._row(t.mine, this._money(own), t.mineNote) : ""}</div>${foot}`;
+  }
+
+  /* --- book --- */
+  _tab_book() {
+    const t = this._t, d = this._d;
+    const rows = d.fills.map((f) => `<div class="z li"><button data-do="fill" data-v="${esc(f.id)}"><span>${f.liters ? `${this._n(f.liters)} ${t.units.liters}` : t.first}<span class="dim">${this._date(f.ts)}${f.percent != null ? `, ${f.liters ? t.after(this._n(f.percent)) : `${this._n(f.percent)} %`}` : ""}</span>${f.doubtful ? `<span class="dim warn">${t.doubtful}</span>` : ""}</span><span style="text-align:right;font-weight:600">${f.cost != null ? this._money(f.cost) : ""}<span class="dim">${this._n(f.meter, 2)} m³${f.read ? "" : `<br>${t.est}`}</span></span></button></div>`).join("");
+    return `<div class="ab"></div><div>${rows || `<div class="leer">${t.noFills}</div>`}</div><div class="ab"></div>`;
+  }
+
+  /* --- forms --- */
+  _in(name, label, value, hint, type = "text") { return `<label class="f"><b>${label}</b>${hint ? `<em>${hint}</em>` : ""}<input name="${name}" type="${type}" ${type === "text" ? 'inputmode="decimal" autocomplete="off"' : ""} value="${esc(value ?? "")}"></label>`; }
+  _val(v) { return v == null ? "" : Number(v).toLocaleString(this._lang, { useGrouping: false, maximumFractionDigits: 3 }); }
+  _end(del) { const t = this._t, f = this._form; return `${f.error ? `<div class="fehl" role="alert">${esc(f.error)}</div>` : ""}<div class="fuss" style="padding:18px 0 0"><button class="pill voll" data-do="save" ${f.busy ? "disabled" : ""}>${t.save}</button><button class="pill" data-do="cancel">${t.cancel}</button>${del ? `<button class="pill rot" data-do="del">${f.sure ? t.sure : t.del}</button>` : ""}</div></div>`; }
+  _form_fill() { const t = this._t.f, v = this._form.values; return `<div class="fo"><h4>${this._t.fill}</h4>${this._in("time", t.time, v.time, "", "datetime-local")}<div class="zwei">${this._in("liters", t.liters, v.liters)}${this._in("percent", t.percent, v.percent)}${this._in("meter", t.meter, v.meter, t.meterHint)}${this._in("cost", t.cost, v.cost, t.costHint)}</div>${this._end(this._form.id)}`; }
+  _form_meter() { const t = this._t.f, v = this._form.values; return `<div class="fo"><h4>${this._t.addMeter}</h4>${this._in("value", t.value, v.value, t.valueHint)}${this._in("time", t.time, v.time, "", "datetime-local")}${this._end()}`; }
+  _extras(year) { return Object.fromEntries(Object.keys(this._t.kinds).map((k) => [k, this._val(this._d.extras[year]?.[k])])); }
+  _form_costs() {
+    const t = this._t, f = this._form, now = +this._local(Date.now() / 1000).slice(0, 4), v = f.values;
+    const years = [...new Set([now + 1, now, now - 1, now - 2, ...Object.keys(this._d.extras).map(Number)])].sort((a, b) => b - a);
+    const hist = Object.entries(this._d.prices).reverse().map(([k, p]) => `${this._n(p * 100, 2)} ct ${t.f.from(this._date(k))}`).join(", ");
+    return `<div class="fo"><h4>${t.editCost}</h4><div class="zwei">${this._in("price", t.f.price, f.price)}${this._in("since", t.f.since, f.since, "", "date")}</div>${hist ? `<div class="dim" style="margin-top:8px">${t.f.hist}: ${hist}</div>` : ""}<label class="f"><b>${t.f.forYear}</b><select name="year">${years.map((y) => `<option ${String(y) === f.year ? "selected" : ""}>${y}</option>`).join("")}</select></label><div class="zwei">${Object.entries(t.kinds).map(([k, n]) => this._in(k, n, v[k])).join("")}</div><div class="dim" style="margin-top:10px">${t.f.extraNote}</div>${this._end()}`;
+  }
+  _fields() { return Object.fromEntries([...this.shadowRoot.querySelectorAll("input,select")].map((i) => [i.name, i.value])); }
+  _keep() { const f = this._form, v = this._fields(); if (f.kind === "costs") Object.assign(f, { price: v.price, since: v.since }); f.values = { ...f.values, ...v }; }
+
+  _click(e) {
+    const b = e.composedPath().find((n) => n.dataset?.do); if (!b || b.disabled) return;
+    const v = b.dataset.v, now = Date.now() / 1000;
+    const act = {
+      tab: () => { this._tab = v; }, unit: () => { this._unit = v; }, year: () => { this._year += +v; },
+      meter: () => { this._form = { kind: "meter", values: { time: this._local(now) } }; },
+      fill: () => {
+        const f = this._d.fills.find((x) => x.id === v);
+        this._form = { kind: "fill", id: f?.id, values: f ? { time: this._local(f.ts), liters: this._val(f.liters), percent: this._val(f.percent), meter: f.read ? this._val(f.meter) : "", cost: this._val(f.cost) } : { time: this._local(now) } };
+      },
+      costs: () => { const year = this._local(now).slice(0, 4), last = Object.entries(this._d.prices).pop(); this._form = { kind: "costs", year, price: last ? this._val(last[1] * 100) : "", since: last ? last[0] : `${year}-01-01`, values: this._extras(year) }; },
+      cancel: () => { this._form = null; },
+      save: () => this._save(),
+      del: () => { this._keep(); if (this._form.sure) return this._send("delete", { fill_id: this._form.id }); this._form.sure = true; },
+    }[b.dataset.do];
+    if (act && !(act() instanceof Promise)) this._draw();
+  }
+  async _save() {
+    const f = this._form; if (!f || f.busy) return;
+    this._keep(); const v = f.kind === "costs" ? { ...f.values, price: f.price, since: f.since } : f.values, out = {};
+    for (const k of f.kind === "fill" ? ["liters", "percent", "meter", "cost"] : f.kind === "meter" ? ["value"] : ["price", ...Object.keys(this._t.kinds)]) {
+      const n = parseNumber(v[k]);
+      if (Number.isNaN(n) || (k === "value" && n == null) || (k === "percent" && n > 100)) { f.error = this._t.e.number; return this._draw(); }
+      if (n != null) out[k] = n;
+    }
+    if (f.kind === "costs") {
+      const { price, ...extra } = out, prices = { ...this._d.prices }, extras = { ...this._d.extras, [f.year]: extra };
+      if (price != null && f.since) prices[f.since] = price / 100;
+      return this._send("costs", { prices, extras });
+    }
+    if (!v.time) { f.error = this._t.e.number; return this._draw(); }
+    if (f.kind === "fill" && !out.liters) delete out.liters;
+    /* An unchanged "now" stays now, so that seconds do not matter */
+    return this._send(f.kind, { ...out, ...(f.kind === "meter" && v.time === this._local(Date.now() / 1000) ? {} : { time: `${v.time}:00` }), ...(f.id && { fill_id: f.id }) });
+  }
+  async _send(type, data) {
+    const f = this._form; f.busy = true; this._draw();
+    try { await this._h.callWS({ type: `tankspotter/${type}`, entry_id: this._d.entry_id, ...data }); this._form = null; }
+    catch (err) { f.busy = false; f.sure = false; f.error = this._t.e[err?.code] || this._t.e.failed; }
+    this._draw();
+  }
+}
+
+if (!customElements.get("tankspotter-card")) {
+  customElements.define("tankspotter-card", TankSpotterCard);
+  (window.customCards ||= []).push({ type: "tankspotter-card", name: "TankSpotter", description: "Level, consumption, costs and deliveries of a gas tank", preview: false });
+}
