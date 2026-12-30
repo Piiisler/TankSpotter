@@ -1,0 +1,34 @@
+# Änderungen
+
+Alle nennenswerten Änderungen an TankSpotter. Die Versionen folgen [Semantic Versioning](https://semver.org/lang/de/), der Aufbau folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
+
+## [Unveröffentlicht]
+
+## [0.2.0] – 2026-12-30
+
+### Neu
+- Einrichtung mit Assistent in sechs Schritten: Tank, Gaszähler, letzte Lieferung, Wetter, Kosten, eigener Anteil. Passende Zähler, Außensensoren und Wetterdienste werden vorgeschlagen.
+- Alles lässt sich später unter **Konfigurieren** ändern, auch Gaspreise und weitere Heizkosten je Jahr.
+- Wechsel zwischen Handeingabe und Sensor jederzeit möglich, das Tankbuch läuft weiter.
+- Wettervorhersage der nächsten Tage fließt in die Prognose ein. Ohne Außensensor merkt sich TankSpotter die Temperatur vom Wetterdienst.
+- Zählertausch: Der alte Stand wird abgeschlossen, der neue Zähler zählt weiter.
+- Falsch eingetragene Zählerstände und Preise lassen sich löschen.
+- Hinweis, wenn der Zähler drei Tage lang nichts meldet oder eine ausgewählte Entität fehlt.
+- Tabelle mit Monaten und Lieferungen speichern (CSV) und Diagnosedaten herunterladen.
+
+### Geändert
+- Die Warnung „Verbrauch ungewöhnlich hoch“ braucht jetzt echte Außentemperaturen. Ohne sie gab es zu oft falschen Alarm.
+- Sensorwerte sind gerundet und das Tankbuch wird seltener geschrieben, das schont Datenbank und Speicherkarte.
+
+### Behoben
+- Zeigte ein Sensor nach einem Neustart kurz null, wurde der Zählerstand doppelt gezählt.
+- Ein einzelner unsinniger Zählerwert konnte den Tank leer rechnen.
+- Zählte ein neuer Sensor von einem anderen Wert aus als das Zählwerk, blieb die Rechnung ohne Hinweis stehen.
+
+## [0.1.0] – 2026-12-30
+
+- Erste Version: Füllstand aus Gaszähler und Lieferbelegen, Selbsteichung, Prognose, Verbrauch, Kosten, eigener Anteil, zwei Warnsensoren und Karte.
+
+[Unveröffentlicht]: https://github.com/Piiisler/TankSpotter/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/Piiisler/TankSpotter/releases/tag/0.2.0
+[0.1.0]: https://github.com/Piiisler/TankSpotter/commit/bb8dccf

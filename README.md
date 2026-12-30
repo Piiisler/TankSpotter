@@ -2,59 +2,71 @@
 
 # TankSpotter
 
-**Weiß, wie voll dein Gastank ist. Ganz ohne Sensor im Tank.**
+**English** · [Deutsch](README.de.md)
 
-TankSpotter ist eine Integration für Home Assistant. Sie führt deinen Tank wie ein Konto: Jede Lieferung ist eine Einzahlung, der Gaszähler die Abbuchung, der Füllstand der Kontostand.
+**Knows how full your gas tank is. Without a sensor in the tank.**
+
+TankSpotter is an integration for Home Assistant. It treats your tank like a bank account: each delivery is a deposit, the gas meter is the withdrawal, the level is the balance.
 
 > [!WARNING]
-> TankSpotter rechnet, es misst nicht. Es ist **kein Gaswarner** und ersetzt keine vorgeschriebene Anzeige. Bei Gasgeruch: raus und Hilfe rufen.
+> TankSpotter calculates, it does not measure. It is **no gas detector** and does not replace a required gauge. If you smell gas: get out and call for help.
 
-![Übersicht](docs/bilder/uebersicht.png)
+![Overview](docs/bilder/uebersicht.png)
 
-*Alle Bilder zeigen ein erfundenes Haus.*
+*All pictures show an invented house. The card speaks English and German.*
 
-## Was du brauchst
+## What you need
 
-- einen Flüssiggastank (Propan) und seine Größe
-- einen Gaszähler dahinter, abgelesen von Hand oder als Sensor in Home Assistant
-- einen bekannten Füllstand als Start, zum Beispiel vom letzten Lieferbeleg
+- a tank with liquid propane, and its size
+- a gas meter behind it, read by hand or as a sensor in Home Assistant
+- one known level to start with, for example from the last receipt
 
-## Was es kann
+## What it does
 
-- **Füllstand** in Prozent und Litern, mit ehrlicher Genauigkeit
-- **Prognose**, wann dein Warnstand erreicht ist. Sie weiß, dass im Januar mehr geheizt wird als im Mai
-- **Eicht sich selbst:** Ab der zweiten Lieferung rechnet TankSpotter aus deinen Belegen aus, wie viele Liter in einem m³ stecken
-- **Verbrauch** je Monat, Jahr und Heizperiode, mit Vorjahr und Außentemperatur
-- **Kosten** für Gas und alles, was sonst zum Heizen gehört, zum Beispiel Gerätemiete und Betriebsstrom
-- **Dein Anteil** im Mehrfamilienhaus, geschätzt über deinen Wärmezähler
-- **Zwei Warnsensoren:** Füllstand niedrig, und Verbrauch höher, als das Wetter erklärt
+- **Level** in percent and litres, with an honest accuracy
+- **Forecast** of the day your warning level is reached. It knows that January needs more gas than May
+- **Calibrates itself:** From the second delivery on it finds out how many litres are in one m³
+- **Consumption** per month, year and heating season, with last year and the outdoor temperature
+- **Costs** of gas and everything else that belongs to heating
+- **Your part** in a house with several homes, estimated with your heat meter
+- **Two warning sensors:** level low, and more consumption than the weather explains
 
-| Verbrauch | Kosten |
+| Consumption | Costs |
 |---|---|
-| ![Verbrauch](docs/bilder/verbrauch.png) | ![Kosten](docs/bilder/kosten.png) |
+| ![Consumption](docs/bilder/verbrauch.png) | ![Costs](docs/bilder/kosten.png) |
 
-## Einrichten
+## Install
 
-1. Den Ordner `custom_components/tankspotter` in den gleichnamigen Ordner von Home Assistant kopieren und neu starten.
-2. **Einstellungen › Geräte & Dienste › Integration hinzufügen › TankSpotter**
-3. Tankgröße, bekannten Füllstand und Zählerstand eintragen.
-4. Im Dashboard die Karte **TankSpotter** hinzufügen (`type: custom:tankspotter-card`).
+[![Open TankSpotter in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Piiisler&repository=TankSpotter&category=integration)
 
-**Tipp:** Trag unter „Genauer rechnen“ einen Außensensor ein. Ohne ihn rechnet TankSpotter mit üblichen Temperaturen für Deutschland.
+Or by hand: **Settings › Marketplace › Add from link**, enter `Piiisler/TankSpotter`, install it and restart Home Assistant. You need Home Assistant 2026.11 or newer.
 
-## Im Alltag
+## Set up
 
-- **Lieferung bekommen?** In der Karte auf **Beleg** tippen, Liter und Füllstand danach eintragen. Den Zählerstand findet TankSpotter selbst im Verlauf.
-- **Zähler ohne Sensor?** Ab und zu auf **Zählerstand** tippen. Alle ein bis zwei Wochen reicht, dazwischen wird gerechnet.
-- **Zähler mit Impulssensor?** Ein Eintrag unter **Zählerstand** gleicht ihn mit dem echten Zählwerk ab.
-- **Meldungen:** Dafür liegt eine Vorlage unter `blueprints/automation/tankspotter`.
+**Settings › Devices & services › Add integration › TankSpotter.** A guide takes you through six steps:
 
-## Wie genau ist das?
+1. **Tank:** size and when to warn
+2. **Gas meter:** a sensor from the list or entries by hand
+3. **Last delivery:** level, date and meter reading
+4. **Weather:** outdoor temperature and weather service (recommended)
+5. **Costs:** gas price and other heating costs (optional)
+6. **Your part:** only for houses with several homes (optional)
 
-Kurz nach einer Lieferung etwa ± 2 % der Tankgröße, danach langsam weniger. Am meisten hängt am Füllstand auf dem Beleg. Zwei Lieferungen bis zur gleichen Marke machen die Rechnung deutlich besser.
+Then add the card **TankSpotter** to a dashboard (`type: custom:tankspotter-card`). You can change everything later with **Configure**.
 
-## Aktionen für eigene Automationen
+## Everyday use
 
-`tankspotter.add_delivery`, `tankspotter.set_meter` und `tankspotter.get_statistics`
+- **New delivery?** Tap **Receipt** in the card, enter litres and level. TankSpotter finds the meter reading itself.
+- **No sensor?** Tap **Meter** every week or two, in between it calculates.
+- **Pulse sensor?** An entry under **Meter** matches it to the real meter.
+- **Notifications:** There is a blueprint in `blueprints/automation/tankspotter`.
 
-Mehr zum Rechenweg: [So rechnet TankSpotter](docs/rechenweg.md)
+## Actions
+
+`tankspotter.add_delivery`, `tankspotter.set_meter`, `tankspotter.swap_meter` and `tankspotter.get_statistics`
+
+## Privacy
+
+Everything is calculated in your Home Assistant, without an account and without a cloud.
+
+[Changelog](CHANGELOG.md) (German) · [Report a problem](https://github.com/Piiisler/TankSpotter/issues) · [MIT licence](LICENSE)

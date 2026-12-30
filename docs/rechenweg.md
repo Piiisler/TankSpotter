@@ -6,9 +6,9 @@
 
 **Verbrauch pro Tag** = fester Teil (Warmwasser) + Teil je Grad unter 15 °C (Heizung). Beide Teile lernt TankSpotter aus deinen Zählerständen. Solange es wenige sind, hilft die Annahme, dass Warmwasser ein Viertel ausmacht, und auf Wunsch der Jahresverbrauch deiner letzten Abrechnung. So lassen sich auch wenige Zählerstände gerecht auf Tage und Monate verteilen.
 
-**Prognose.** Für jeden kommenden Tag wird die übliche Temperatur angenommen: aus deinem eigenen Außensensor, sobald er mehrere Jahre kennt, sonst Mittelwerte für Deutschland. Der Zeitraum ergibt sich aus einem 2 °C kälteren und einem 2 °C wärmeren Verlauf und der Genauigkeit des Füllstands.
+**Prognose.** Für die nächsten Tage zählt die Wettervorhersage, danach die übliche Temperatur: aus deinem eigenen Außensensor, sobald er mehrere Jahre kennt, sonst Mittelwerte für Deutschland. Der Zeitraum ergibt sich aus einem 2 °C kälteren und einem 2 °C wärmeren Verlauf und der Genauigkeit des Füllstands.
 
-**Ungewöhnlich hoch** ist der Verbrauch, wenn er an den letzten zwei gemessenen Tagen 30 % (einstellbar) über dem liegt, was bei dieser Temperatur zu erwarten war, und zugleich mindestens 10 kWh am Tag mehr.
+**Ungewöhnlich hoch** ist der Verbrauch, wenn er an den letzten zwei gemessenen Tagen 30 % (einstellbar) über dem liegt, was bei dieser Temperatur zu erwarten war, und zugleich mindestens 10 kWh am Tag mehr. Dafür braucht TankSpotter gemessene Außentemperaturen.
 
 **Energie und CO₂.** 7,09 kWh (Brennwert) und 1,52 kg CO₂ je Liter Propan. Steht auf deiner Rechnung ein anderer Wert je m³, trag ihn ein.
 

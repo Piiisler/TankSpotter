@@ -44,6 +44,9 @@ def async_setup(hass: HomeAssistant) -> None:
     async def set_meter(call: ServiceCall) -> None:
         find(hass, call.data.get("entry_id")).set_meter(call.data["value"], call.data.get("time"))
 
+    async def swap_meter(call: ServiceCall) -> None:
+        find(hass, call.data.get("entry_id")).swap_meter(call.data["start"], call.data.get("end"))
+
     async def get_statistics(call: ServiceCall) -> ServiceResponse:
         manager = find(hass, call.data.get("entry_id"))
         today = dt_util.now().date()
@@ -57,6 +60,10 @@ def async_setup(hass: HomeAssistant) -> None:
     hass.services.async_register(
         DOMAIN, "set_meter", set_meter,
         vol.Schema({**ENTRY, vol.Required("value"): METER, vol.Optional("time"): cv.datetime}),
+    )
+    hass.services.async_register(
+        DOMAIN, "swap_meter", swap_meter,
+        vol.Schema({**ENTRY, vol.Required("start"): METER, vol.Optional("end"): METER}),
     )
     hass.services.async_register(
         DOMAIN, "get_statistics", get_statistics,

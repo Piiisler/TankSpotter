@@ -23,7 +23,7 @@ async def tick(hass, freezer, **k):
 
 async def gas(hass, freezer, value, unit="m³"):
     hass.states.async_set(M, value, {"unit_of_measurement": unit})
-    await tick(hass, freezer, seconds=25)
+    await tick(hass, freezer, seconds=65)
 
 
 async def call(hass, name, **d):
@@ -50,7 +50,7 @@ async def test_time_passes_without_a_reading(hass, manual, freezer):
 async def test_sensor_counts_down_the_tank(hass, metered, freezer):
     before = float(val(hass, "volume"))
     await gas(hass, freezer, 1110)
-    assert float(val(hass, "volume")) == pytest.approx(before - 10 * metered.runtime_data.engine.factor, abs=0.2)
+    assert float(val(hass, "volume")) == pytest.approx(before - 10 * metered.runtime_data.engine.factor, abs=1.1)
     # Noise, nonsense and outages change nothing.
     for bad in (1109.9, "unavailable", "abc", -5):
         await gas(hass, freezer, bad)
@@ -119,15 +119,20 @@ async def test_earlier_readings_can_be_added(hass, manual):
 
 
 async def test_warning(hass, metered, freezer):
+    await tick(hass, freezer, days=3)
     await gas(hass, freezer, 1000 + 2600 / metered.runtime_data.engine.factor)
     assert val(hass, "low") == "on" and val(hass, "days_left") == "0"
 
 
 async def test_high_consumption(hass, metered, freezer):
-    v = 1100
+    v, m = 1100, metered.runtime_data
     for i in range(40):
         v += 10 if i < 38 else 22
         freezer.tick(timedelta(days=1)); await gas(hass, freezer, v)
+    # Nobody knows whether it was simply cold.
+    assert val(hass, "high") == "off"
+    m.temps = {m._day(r[0]) + timedelta(days=d): 4.0 for r in m.readings for d in (-1, 0)}
+    m.refresh(); await hass.async_block_till_done()
     assert val(hass, "high") == "on" and val(hass, "high", "deviation_percent") > 50
 
 
@@ -181,3 +186,95 @@ async def test_temperature_and_heat_come_from_the_statistics(hass, manual, freez
     assert 0.05 < m.snapshot()["months"]["2031-01"]["own"] < 0.5
     await hass.async_block_till_done()
     assert float(val(hass, "own_cost_year")) > 0
+
+
+async def test_zero_for_a_moment(hass, metered, freezer):
+    """Some sensors say zero after a restart. That must not count twice."""
+    await gas(hass, freezer, 0)
+    await gas(hass, freezer, 1102)
+    assert float(val(hass, "meter")) == 1102
+    await gas(hass, freezer, 1103)
+    assert float(val(hass, "meter")) == 1103
+
+
+async def test_a_mad_value_does_not_empty_the_tank(hass, metered, freezer):
+    before = float(val(hass, "level"))
+    await gas(hass, freezer, 99999)
+    assert float(val(hass, "level")) == before
+    await gas(hass, freezer, 1101)
+    assert float(val(hass, "meter")) == 1101
+
+
+async def test_a_new_meter_goes_on(hass, metered, freezer):
+    m = metered.runtime_data
+    before = float(val(hass, "volume"))
+    await call(hass, "swap_meter", end=1101, start=0)
+    await tick(hass, freezer, seconds=5)
+    assert float(val(hass, "meter")) == 0 and float(val(hass, "volume")) == pytest.approx(before - m.engine.factor, abs=1.1)
+    await gas(hass, freezer, 1105)
+    assert float(val(hass, "meter")) == 5
+    await tick(hass, freezer, hours=3)
+    await call(hass, "set_meter", value=6)
+    assert m.readings[-1][1] == pytest.approx(1107) and float(val(hass, "meter")) == 6
+    # The old deliveries keep the numbers of the old meter.
+    assert m.snapshot()["fills"][-1]["meter"] == 1000
+
+
+async def test_wrong_reading_can_be_removed(hass, manual, freezer):
+    m = manual.runtime_data
+    await tick(hass, freezer, days=1)
+    await call(hass, "set_meter", value=1400)
+    wrong = m.readings[-1][0]
+    with pytest.raises(ServiceValidationError):
+        await call(hass, "set_meter", value=1105)
+    m.delete_reading(wrong)
+    await call(hass, "set_meter", value=1105)
+    assert m.readings[-1][1] == 1105
+    for key, ts in (("unknown_reading", 5),):
+        with pytest.raises(ServiceValidationError) as err:
+            m.delete_reading(ts)
+        assert err.value.translation_key == key
+    m.fills[0]["meter"] = None
+    with pytest.raises(ServiceValidationError) as err:
+        m.delete_reading(m.readings[0][0])
+    assert err.value.translation_key == "last_reading"
+
+
+async def test_silent_sensor(hass, metered, freezer):
+    assert metered.runtime_data.snapshot()["silent"] == 0
+    before = float(val(hass, "volume"))
+    await tick(hass, freezer, days=5, minutes=5)
+    assert metered.runtime_data.snapshot()["silent"] == 5 and float(val(hass, "volume")) < before - 100
+
+
+async def test_weather_without_a_sensor(hass, manual, freezer):
+    forecast = [{"datetime": f"2031-01-{d}T12:00:00+01:00", "temperature": 23.0, "templow": 5.0} for d in range(21, 27)]
+
+    async def answer(call):
+        return {call.data["entity_id"]: {"forecast": forecast}}
+    hass.services.async_register("weather", "get_forecasts", answer, supports_response="only")
+    hass.states.async_set("weather.home", "sunny", {"temperature": 14.0, "temperature_unit": "°F", "supported_features": 1})
+    early = val(hass, "warn_date")
+    hass.config_entries.async_update_entry(manual, data={**manual.data, "weather_entity": "weather.home"})
+    await hass.async_block_till_done()
+    m = manual.runtime_data
+    await m.async_statistics()
+    assert len(m.outlook) == 6 and list(m.outlook.values())[0] == pytest.approx(-10)
+    await tick(hass, freezer, minutes=11)
+    assert list(m.engine.book.temps.values())[-1] == pytest.approx(-10)
+    # A week of severe frost empties the tank earlier.
+    assert val(hass, "warn_date") < early
+
+
+async def test_diagnostics(hass, manual):
+    from custom_components.tankspotter.diagnostics import async_get_config_entry_diagnostics
+    import json
+    d = await async_get_config_entry_diagnostics(hass, manual)
+    assert "Tank" not in json.dumps(d) and d["readings"]["count"] == 2
+
+
+async def test_states_do_not_change_every_time(hass, metered, freezer):
+    first = {s.entity_id: s.state for s in hass.states.async_all() if "tank" in s.entity_id}
+    await tick(hass, freezer, minutes=1)
+    metered.runtime_data.refresh(); await hass.async_block_till_done()
+    assert first == {s.entity_id: s.state for s in hass.states.async_all() if "tank" in s.entity_id}

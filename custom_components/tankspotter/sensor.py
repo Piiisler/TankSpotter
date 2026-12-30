@@ -25,6 +25,7 @@ class Description(SensorEntityDescription):
     """A sensor and where its value comes from."""
 
     value: Callable[[Manager], float | date | datetime | None]
+    digits: int = 2
     money: bool = False
     needs_area: bool = False
 
@@ -64,6 +65,7 @@ def _last_fill(m: Manager) -> datetime | None:
 SENSORS = (
     Description(
         key="level",
+        digits=1,
         native_unit_of_measurement=PERCENTAGE,
         state_class=State.MEASUREMENT,
         suggested_display_precision=0,
@@ -71,6 +73,7 @@ SENSORS = (
     ),
     Description(
         key="volume",
+        digits=0,
         device_class=Kind.VOLUME_STORAGE,
         native_unit_of_measurement=UnitOfVolume.LITERS,
         state_class=State.MEASUREMENT,
@@ -79,6 +82,7 @@ SENSORS = (
     ),
     Description(
         key="consumption",
+        digits=1,
         native_unit_of_measurement="L/d",
         state_class=State.MEASUREMENT,
         suggested_display_precision=0,
@@ -97,7 +101,7 @@ SENSORS = (
         native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
         state_class=State.TOTAL_INCREASING,
         suggested_display_precision=2,
-        value=lambda m: m.engine.readings[-1][1] if m.engine.readings else None,
+        value=lambda m: m.shown(*m.engine.readings[-1]) if m.engine.readings else None,
     ),
     Description(key="last_delivery", device_class=Kind.TIMESTAMP, value=_last_fill),
     Description(key="cost_month", device_class=Kind.MONETARY, money=True, suggested_display_precision=2, value=_month("cost")),
@@ -108,6 +112,7 @@ SENSORS = (
     ),
     Description(
         key="co2_year",
+        digits=0,
         device_class=Kind.WEIGHT,
         native_unit_of_measurement=UnitOfMass.KILOGRAMS,
         suggested_display_precision=0,
@@ -148,7 +153,9 @@ class TankSensor(TankSpotterEntity, SensorEntity):
     @property
     def native_value(self) -> float | date | datetime | None:
         """Calculated by the engine."""
-        return self.entity_description.value(self.manager)
+        value = self.entity_description.value(self.manager)
+        # Without rounding every refresh would be a new entry in the database.
+        return round(value, self.entity_description.digits) if isinstance(value, float) else value
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:

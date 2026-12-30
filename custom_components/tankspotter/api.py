@@ -27,7 +27,7 @@ def _day(value: Any) -> str:
 @callback
 def async_setup(hass: HomeAssistant) -> None:
     """Register all commands."""
-    for command in (ws_subscribe, ws_fill, ws_delete, ws_meter, ws_costs):
+    for command in (ws_subscribe, ws_fill, ws_delete, ws_meter, ws_unread, ws_swap, ws_costs):
         websocket_api.async_register_command(hass, command)
 
 
@@ -111,6 +111,33 @@ def ws_meter(hass: HomeAssistant, connection: ActiveConnection, msg: Message) ->
     """Enter what the meter shows."""
     if manager := _tank(hass, connection, msg):
         _answer(connection, msg, lambda: manager.set_meter(msg["value"], msg.get("time")))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "tankspotter/unread", **ENTRY, vol.Required("ts"): vol.Coerce(float)}
+)
+@websocket_api.require_admin
+@callback
+def ws_unread(hass: HomeAssistant, connection: ActiveConnection, msg: Message) -> None:
+    """Remove a reading."""
+    if manager := _tank(hass, connection, msg):
+        _answer(connection, msg, lambda: manager.delete_reading(msg["ts"]))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tankspotter/swap",
+        **ENTRY,
+        vol.Required("start"): METER,
+        vol.Optional("end"): METER,
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_swap(hass: HomeAssistant, connection: ActiveConnection, msg: Message) -> None:
+    """A new gas meter was installed."""
+    if manager := _tank(hass, connection, msg):
+        _answer(connection, msg, lambda: manager.swap_meter(msg["start"], msg.get("end")))
 
 
 @websocket_api.websocket_command(

@@ -12,7 +12,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from . import api, services
-from .const import CARD_URL, DOMAIN
+from .const import CARD_URL, DOMAIN, START_KEYS
 from .manager import Manager, TankSpotterConfigEntry
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -35,6 +35,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: TankSpotterConfigEntry) 
     """Set up one tank."""
     manager = entry.runtime_data = Manager(hass, entry)
     await manager.async_start()
+    if any(key in entry.data for key in START_KEYS):
+        # They are in the book now, where they can be changed.
+        rest = {k: v for k, v in entry.data.items() if k not in START_KEYS}
+        hass.config_entries.async_update_entry(entry, data=rest)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     hass.data[DOMAIN][entry.entry_id] = manager

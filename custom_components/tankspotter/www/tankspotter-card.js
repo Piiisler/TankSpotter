@@ -7,24 +7,26 @@ const TEXT = {
     perDay: "Verbrauch", lDay: (n) => `${n} Liter am Tag`, week: "Letzte 7 Tage", reach: (p) => `${p} % erreicht`, between: (a, b) => `zwischen ${a} und ${b}`, reached: "Jetzt", never: "Noch nicht absehbar",
     meter: "Zählerstand", conv: "Umrechnung", lm3: (n) => `${n} Liter je m³`, own: "Aus deinen Belegen berechnet", guess: "Angenommen, wird ab der zweiten Lieferung genauer", low: "Füllstand niedrig", high: (n) => `${n} % mehr Verbrauch, als das Wetter erklärt`, highNote: "TankSpotter ist kein Gaswarner. Bei Gasgeruch sofort raus und Hilfe rufen.",
     curve: "Füllstand", past: "berechnet", ahead: "Prognose", warn: "Warnstand", enter: "Eintragen", addFill: "Beleg", addMeter: "Zählerstand",
-    units: { liters: "Liter", m3: "m³", kwh: "kWh" }, year: "Jahr", before: "Vorjahr", days: "Tage", total: "Gesamt", month: "Pro Monat", none: "Für dieses Jahr gibt es noch keine Werte.", temp: "Verbrauch und Außentemperatur", tempNote: "Jeder Punkt ist ein Tag, die Linie ist das, was TankSpotter erwartet.", noTemp: "Dafür braucht TankSpotter einen Außensensor. Du kannst ihn unter Geräte & Dienste › TankSpotter › Neu konfigurieren ergänzen.", dayL: "Liter am Tag", season: "Heizperiode", seasonNote: "Juli bis Juni", co2: "CO₂", part: (n) => `${n} Tage erfasst`,
+    units: { liters: "Liter", m3: "m³", kwh: "kWh" }, year: "Jahr", before: "Vorjahr", days: "Tage", total: "Gesamt", month: "Pro Monat", none: "Für dieses Jahr gibt es noch keine Werte.", temp: "Verbrauch und Außentemperatur", tempNote: "Jeder Punkt ist ein Tag, die Linie ist das, was TankSpotter erwartet.", noTemp: "Dafür braucht TankSpotter einen Außensensor oder das Wetter und ein paar Tage Geduld. Beides wählst du unter „Einstellungen“ im Tankbuch aus.", dayL: "Liter am Tag", season: "Heizperiode", seasonNote: "Juli bis Juni", co2: "CO₂", part: (n) => `${n} Tage erfasst`,
     gas: "Gas", extra: "Weitere Heizkosten", all: "Zusammen", perKwh: "Alles in allem je kWh", mine: "Dein Anteil (geschätzt)", mineNote: "Ersetzt keine Heizkostenabrechnung", noPrice: "Trag einen Gaspreis ein, dann rechnet TankSpotter die Kosten aus.", editCost: "Preise und Nebenkosten",
     fill: "Lieferung", first: "Bekannter Füllstand", after: (n) => `danach ${n} %`, noFills: "Noch keine Lieferung eingetragen.", est: "Zählerstand berechnet", doubtful: "Passt nicht zum Zähler, bitte prüfen", back: "Zurück", save: "Speichern", cancel: "Abbrechen", del: "Löschen", sure: "Wirklich löschen?", edit: "Bearbeiten",
     f: { time: "Datum und Uhrzeit", liters: "Gelieferte Liter", percent: "Füllstand danach in %", meter: "Zählerstand in m³", meterHint: "Leer lassen, dann rechnet TankSpotter ihn aus dem Verlauf", cost: "Preis der Lieferung", costHint: "Freiwillig, der ganze Betrag", value: "Was zeigt der Zähler?", valueHint: "In m³, gern mit Nachkommastellen", price: "Gaspreis in ct je kWh", since: "Gültig ab", forYear: "Weitere Heizkosten für", hist: "Bisherige Preise", from: (d) => `ab ${d}`, extraNote: "Beträge für das ganze Jahr und das ganze Haus. TankSpotter verteilt sie auf die Tage und rechnet damit weiter, bis du ein neues Jahr einträgst." },
+    silent: (n) => `Der Gaszähler meldet seit ${n} Tagen nichts`, silentNote: "Bis dahin rechnet TankSpotter mit dem erwarteten Verbrauch weiter.", readings: "Abgelesene Zählerstände", swap: "Zähler getauscht", settings: "Einstellungen", csv: "Als Tabelle speichern", swapEnd: "Letzter Stand des alten Zählers", swapStart: "Stand des neuen Zählers", swapHint: "Leer lassen, dann rechnet TankSpotter ihn aus", head: ["Monat", "m³", "Liter", "kWh", "Außentemperatur", "Gas", "Weitere Heizkosten", "Dein Anteil"], headFill: ["Lieferung", "Liter", "Füllstand danach %", "Zählerstand m³", "Preis"],
     kinds: { billing: "Verbrauchsabrechnung", rental: "Gerätemiete", power: "Betriebsstrom", maintenance: "Wartung", other: "Sonstiges" },
-    e: { future: "Das liegt in der Zukunft.", meter_order: "Der Zählerstand passt nicht zu den Einträgen davor oder danach.", meter_jump: "So viel Gas kann in dieser Zeit nicht verbraucht worden sein. Vielleicht vertippt?", percent_needed: "Der Füllstand danach fehlt noch.", meter_needed: "Für diesen Zeitpunkt fehlt der Zählerstand.", last_fill: "Ein bekannter Füllstand muss bleiben.", unauthorized: "Das dürfen nur Administratoren.", number: "Bitte Zahlen prüfen.", failed: "Das hat nicht geklappt." },
+    e: { future: "Das liegt in der Zukunft.", meter_order: "Der Zählerstand passt nicht zu den Einträgen davor oder danach.", meter_jump: "So viel Gas kann in dieser Zeit nicht verbraucht worden sein. Vielleicht vertippt?", percent_needed: "Der Füllstand danach fehlt noch.", meter_needed: "Für diesen Zeitpunkt fehlt der Zählerstand.", last_reading: "Dieser Zählerstand wird noch für eine Lieferung gebraucht.", last_fill: "Ein bekannter Füllstand muss bleiben.", unauthorized: "Das dürfen nur Administratoren.", number: "Bitte Zahlen prüfen.", failed: "Das hat nicht geklappt." },
   },
   en: {
     tabs: { now: "Overview", use: "Consumption", cost: "Costs", book: "Book" }, of: (a, b) => `about ${a} of ${b} litres`, setup: "TankSpotter is not set up yet or still starting.",
     perDay: "Consumption", lDay: (n) => `${n} litres per day`, week: "Last 7 days", reach: (p) => `${p} % reached`, between: (a, b) => `between ${a} and ${b}`, reached: "Now", never: "Not foreseeable yet",
     meter: "Meter", conv: "Conversion", lm3: (n) => `${n} litres per m³`, own: "Calculated from your receipts", guess: "Assumed, gets better from the second delivery on", low: "Level low", high: (n) => `${n} % more consumption than the weather explains`, highNote: "TankSpotter is no gas detector. If you smell gas, get out and call for help.",
     curve: "Level", past: "calculated", ahead: "forecast", warn: "warning level", enter: "Enter", addFill: "Receipt", addMeter: "Meter",
-    units: { liters: "Litres", m3: "m³", kwh: "kWh" }, year: "Year", before: "Year before", days: "days", total: "Total", month: "Per month", none: "No values for this year yet.", temp: "Consumption and outdoor temperature", tempNote: "Each dot is a day, the line is what TankSpotter expects.", noTemp: "TankSpotter needs an outdoor sensor for this. Add it under Devices & services › TankSpotter › Reconfigure.", dayL: "Litres per day", season: "Heating season", seasonNote: "July to June", co2: "CO₂", part: (n) => `${n} days recorded`,
+    units: { liters: "Litres", m3: "m³", kwh: "kWh" }, year: "Year", before: "Year before", days: "days", total: "Total", month: "Per month", none: "No values for this year yet.", temp: "Consumption and outdoor temperature", tempNote: "Each dot is a day, the line is what TankSpotter expects.", noTemp: "TankSpotter needs an outdoor sensor or the weather for this, and a few days. Choose both under “Settings” in the book.", dayL: "Litres per day", season: "Heating season", seasonNote: "July to June", co2: "CO₂", part: (n) => `${n} days recorded`,
     gas: "Gas", extra: "Other heating costs", all: "Together", perKwh: "All in all per kWh", mine: "Your part (estimated)", mineNote: "Does not replace a heating bill", noPrice: "Enter a gas price and TankSpotter calculates the costs.", editCost: "Prices and other costs",
     fill: "Delivery", first: "Known level", after: (n) => `then ${n} %`, noFills: "No delivery entered yet.", est: "meter calculated", doubtful: "Does not match the meter, please check", back: "Back", save: "Save", cancel: "Cancel", del: "Delete", sure: "Really delete?", edit: "Edit",
     f: { time: "Date and time", liters: "Litres delivered", percent: "Level afterwards in %", meter: "Meter in m³", meterHint: "Leave empty and TankSpotter takes it from the history", cost: "Price of the delivery", costHint: "Optional, the whole amount", value: "What does the meter show?", valueHint: "In m³, decimals are welcome", price: "Gas price in ct per kWh", since: "Valid from", forYear: "Other heating costs for", hist: "Prices so far", from: (d) => `from ${d}`, extraNote: "Amounts for the whole year and the whole house. TankSpotter spreads them over the days and goes on with them until you enter a new year." },
+    silent: (n) => `The gas meter has been silent for ${n} days`, silentNote: "Until then TankSpotter goes on with the expected consumption.", readings: "Meter readings", swap: "Meter replaced", settings: "Settings", csv: "Save as a table", swapEnd: "Last reading of the old meter", swapStart: "Reading of the new meter", swapHint: "Leave empty and TankSpotter calculates it", head: ["Month", "m³", "Litres", "kWh", "Outdoor temperature", "Gas", "Other heating costs", "Your part"], headFill: ["Delivery", "Litres", "Level afterwards %", "Meter m³", "Price"],
     kinds: { billing: "Billing service", rental: "Meter rental", power: "Electricity", maintenance: "Maintenance", other: "Other" },
-    e: { future: "That is in the future.", meter_order: "The reading does not fit the entries before or after it.", meter_jump: "That much gas cannot have been used in this time. Maybe a typo?", percent_needed: "The level afterwards is missing.", meter_needed: "The meter reading for that moment is missing.", last_fill: "One known level has to stay.", unauthorized: "Only administrators may do this.", number: "Please check the numbers.", failed: "That did not work." },
+    e: { future: "That is in the future.", meter_order: "The reading does not fit the entries before or after it.", meter_jump: "That much gas cannot have been used in this time. Maybe a typo?", percent_needed: "The level afterwards is missing.", meter_needed: "The meter reading for that moment is missing.", last_reading: "This reading is still needed for a delivery.", last_fill: "One known level has to stay.", unauthorized: "Only administrators may do this.", number: "Please check the numbers.", failed: "That did not work." },
   },
 };
 const BLUE = "#3f8cff", AMBER = "#ffb02e", GREEN = "#30d158", RED = "#ff5d6c", GREY = "#8e8e93";
@@ -128,6 +130,7 @@ class TankSpotterCard extends HTMLElement {
     const color = low ? RED : p <= d.warn + 10 ? AMBER : GREEN;
     let h = "";
     if (d.unusual?.high) h += `<div class="hin"><ha-icon icon="mdi:fire-alert"></ha-icon><div><b>${t.high(this._n(d.unusual.percent))}</b><span class="dim">${t.highNote}</span></div></div>`;
+    if (d.silent) h += `<div class="hin"><ha-icon icon="mdi:counter"></ha-icon><div><b>${t.silent(d.silent)}</b><span class="dim">${t.silentNote}</span></div></div>`;
     if (low) h += `<div class="hin"><ha-icon icon="mdi:tanker-truck"></ha-icon><div><b>${t.low}</b></div></div>`;
     h += `<div class="gross"><b>${this._n(p)} %</b><span class="dim">± ${this._n(Math.max(1, d.spread || 0))}</span></div><div class="bar"><i style="width:${Math.min(100, p || 0)}%;background:${color}"></i><u style="left:${d.warn}%"></u><small style="left:${d.warn}%">${this._n(d.warn)} %</small></div>`;
     const span = r.early && r.late && r.early !== r.late ? t.between(this._date(r.early, { day: "2-digit", month: "2-digit" }), this._date(r.late, { day: "2-digit", month: "2-digit" })) : "";
@@ -210,7 +213,9 @@ class TankSpotterCard extends HTMLElement {
   _tab_book() {
     const t = this._t, d = this._d;
     const rows = d.fills.map((f) => `<div class="z li"><button data-do="fill" data-v="${esc(f.id)}"><span>${f.liters ? `${this._n(f.liters)} ${t.units.liters}` : t.first}<span class="dim">${this._date(f.ts)}${f.percent != null ? `, ${f.liters ? t.after(this._n(f.percent)) : `${this._n(f.percent)} %`}` : ""}</span>${f.doubtful ? `<span class="dim warn">${t.doubtful}</span>` : ""}</span><span style="text-align:right;font-weight:600">${f.cost != null ? this._money(f.cost) : ""}<span class="dim">${this._n(f.meter, 2)} m³${f.read ? "" : `<br>${t.est}`}</span></span></button></div>`).join("");
-    return `<div class="ab"></div><div>${rows || `<div class="leer">${t.noFills}</div>`}</div><div class="ab"></div>`;
+    const n = this._all ? 60 : 5, reads = d.readings.slice(0, n).map(([ts, v]) => `<div class="z"><div>${this._n(v, 2)} m³<span class="dim">${this._date(ts)}</span></div><button class="pill ${this._gone === ts ? "rot" : ""}" data-do="unread" data-v="${ts}">${this._gone === ts ? t.sure : t.del}</button></div>`).join("");
+    return `<div class="ab"></div><div>${rows || `<div class="leer">${t.noFills}</div>`}</div>${this._oops ? `<div class="fehl" style="margin:14px 16px 0" role="alert">${esc(this._oops)}</div>` : ""}${reads ? `<div class="di" style="padding-bottom:0"><div class="k"><b>${t.readings}</b>${d.readings.length > 5 ? `<button class="pill" data-do="all">${this._all ? "–" : "+"}</button>` : ""}</div></div><div>${reads}</div>` : ""}
+<div class="fuss"><button class="pill" data-do="swap">${t.swap}</button><button class="pill" data-do="csv">${t.csv}</button><button class="pill" data-do="settings">${t.settings}</button></div>`;
   }
 
   /* --- forms --- */
@@ -219,12 +224,13 @@ class TankSpotterCard extends HTMLElement {
   _end(del) { const t = this._t, f = this._form; return `${f.error ? `<div class="fehl" role="alert">${esc(f.error)}</div>` : ""}<div class="fuss" style="padding:18px 0 0"><button class="pill voll" data-do="save" ${f.busy ? "disabled" : ""}>${t.save}</button><button class="pill" data-do="cancel">${t.cancel}</button>${del ? `<button class="pill rot" data-do="del">${f.sure ? t.sure : t.del}</button>` : ""}</div></div>`; }
   _form_fill() { const t = this._t.f, v = this._form.values; return `<div class="fo"><h4>${this._t.fill}</h4>${this._in("time", t.time, v.time, "", "datetime-local")}<div class="zwei">${this._in("liters", t.liters, v.liters)}${this._in("percent", t.percent, v.percent)}${this._in("meter", t.meter, v.meter, t.meterHint)}${this._in("cost", t.cost, v.cost, t.costHint)}</div>${this._end(this._form.id)}`; }
   _form_meter() { const t = this._t.f, v = this._form.values; return `<div class="fo"><h4>${this._t.addMeter}</h4>${this._in("value", t.value, v.value, t.valueHint)}${this._in("time", t.time, v.time, "", "datetime-local")}${this._end()}`; }
+  _form_swap() { const t = this._t, v = this._form.values; return `<div class="fo"><h4>${t.swap}</h4>${this._in("end", t.swapEnd, v.end, t.swapHint)}${this._in("start", t.swapStart, v.start)}${this._end()}`; }
   _extras(year) { return Object.fromEntries(Object.keys(this._t.kinds).map((k) => [k, this._val(this._d.extras[year]?.[k])])); }
   _form_costs() {
     const t = this._t, f = this._form, now = +this._local(Date.now() / 1000).slice(0, 4), v = f.values;
     const years = [...new Set([now + 1, now, now - 1, now - 2, ...Object.keys(this._d.extras).map(Number)])].sort((a, b) => b - a);
-    const hist = Object.entries(this._d.prices).reverse().map(([k, p]) => `${this._n(p * 100, 2)} ct ${t.f.from(this._date(k))}`).join(", ");
-    return `<div class="fo"><h4>${t.editCost}</h4><div class="zwei">${this._in("price", t.f.price, f.price)}${this._in("since", t.f.since, f.since, "", "date")}</div>${hist ? `<div class="dim" style="margin-top:8px">${t.f.hist}: ${hist}</div>` : ""}<label class="f"><b>${t.f.forYear}</b><select name="year">${years.map((y) => `<option ${String(y) === f.year ? "selected" : ""}>${y}</option>`).join("")}</select></label><div class="zwei">${Object.entries(t.kinds).map(([k, n]) => this._in(k, n, v[k])).join("")}</div><div class="dim" style="margin-top:10px">${t.f.extraNote}</div>${this._end()}`;
+    const hist = Object.entries(this._d.prices).reverse().map(([k, p]) => `<button class="pill" data-do="unprice" data-v="${k}" aria-label="${t.del}">${this._n(p * 100, 2)} ct ${t.f.from(this._date(k))} ×</button>`).join(" ");
+    return `<div class="fo"><h4>${t.editCost}</h4><div class="zwei">${this._in("price", t.f.price, f.price)}${this._in("since", t.f.since, f.since, "", "date")}</div>${hist ? `<div class="wahl" style="padding:10px 0 0;align-items:center"><span class="dim">${t.f.hist}</span>${hist}</div>` : ""}<label class="f"><b>${t.f.forYear}</b><select name="year">${years.map((y) => `<option ${String(y) === f.year ? "selected" : ""}>${y}</option>`).join("")}</select></label><div class="zwei">${Object.entries(t.kinds).map(([k, n]) => this._in(k, n, v[k])).join("")}</div><div class="dim" style="margin-top:10px">${t.f.extraNote}</div>${this._end()}`;
   }
   _fields() { return Object.fromEntries([...this.shadowRoot.querySelectorAll("input,select")].map((i) => [i.name, i.value])); }
   _keep() { const f = this._form, v = this._fields(); if (f.kind === "costs") Object.assign(f, { price: v.price, since: v.since }); f.values = { ...f.values, ...v }; }
@@ -240,18 +246,25 @@ class TankSpotterCard extends HTMLElement {
         this._form = { kind: "fill", id: f?.id, values: f ? { time: this._local(f.ts), liters: this._val(f.liters), percent: this._val(f.percent), meter: f.read ? this._val(f.meter) : "", cost: this._val(f.cost) } : { time: this._local(now) } };
       },
       costs: () => { const year = this._local(now).slice(0, 4), last = Object.entries(this._d.prices).pop(); this._form = { kind: "costs", year, price: last ? this._val(last[1] * 100) : "", since: last ? last[0] : `${year}-01-01`, values: this._extras(year) }; },
+      swap: () => { this._form = { kind: "swap", values: { end: "", start: "0" } }; },
+      all: () => { this._all = !this._all; },
+      unread: () => { if (this._gone !== +v) { this._gone = +v; return; } this._gone = null; return this._quiet("unread", { ts: +v }); },
+      unprice: () => { this._keep(); const { [v]: _, ...prices } = this._d.prices; this._d.prices = prices; },
+      csv: () => this._csv(),
+      settings: () => { history.pushState(null, "", "/config/integrations/integration/tankspotter"); window.dispatchEvent(new CustomEvent("location-changed")); },
       cancel: () => { this._form = null; },
       save: () => this._save(),
       del: () => { this._keep(); if (this._form.sure) return this._send("delete", { fill_id: this._form.id }); this._form.sure = true; },
     }[b.dataset.do];
+    if (b.dataset.do === "tab") { this._gone = null; this._oops = null; }
     if (act && !(act() instanceof Promise)) this._draw();
   }
   async _save() {
     const f = this._form; if (!f || f.busy) return;
     this._keep(); const v = f.kind === "costs" ? { ...f.values, price: f.price, since: f.since } : f.values, out = {};
-    for (const k of f.kind === "fill" ? ["liters", "percent", "meter", "cost"] : f.kind === "meter" ? ["value"] : ["price", ...Object.keys(this._t.kinds)]) {
+    for (const k of f.kind === "fill" ? ["liters", "percent", "meter", "cost"] : f.kind === "meter" ? ["value"] : f.kind === "swap" ? ["end", "start"] : ["price", ...Object.keys(this._t.kinds)]) {
       const n = parseNumber(v[k]);
-      if (Number.isNaN(n) || (k === "value" && n == null) || (k === "percent" && n > 100)) { f.error = this._t.e.number; return this._draw(); }
+      if (Number.isNaN(n) || ((k === "value" || k === "start") && n == null) || (k === "percent" && n > 100)) { f.error = this._t.e.number; return this._draw(); }
       if (n != null) out[k] = n;
     }
     if (f.kind === "costs") {
@@ -259,10 +272,22 @@ class TankSpotterCard extends HTMLElement {
       if (price != null && f.since) prices[f.since] = price / 100;
       return this._send("costs", { prices, extras });
     }
+    if (f.kind === "swap") return this._send("swap", out);
     if (!v.time) { f.error = this._t.e.number; return this._draw(); }
     if (f.kind === "fill" && !out.liters) delete out.liters;
     /* An unchanged "now" stays now, so that seconds do not matter */
     return this._send(f.kind, { ...out, ...(f.kind === "meter" && v.time === this._local(Date.now() / 1000) ? {} : { time: `${v.time}:00` }), ...(f.id && { fill_id: f.id }) });
+  }
+  async _quiet(type, data) {
+    this._oops = null;
+    try { await this._h.callWS({ type: `tankspotter/${type}`, entry_id: this._d.entry_id, ...data }); }
+    catch (err) { this._oops = this._t.e[err?.code] || this._t.e.failed; }
+    this._draw();
+  }
+  _csv() {
+    const d = this._d, t = this._t, n = (v, k = 2) => (v == null || v === false ? "" : Number(v).toLocaleString(this._lang, { useGrouping: false, maximumFractionDigits: k })), sep = n(1.5).includes(",") ? ";" : ",";
+    const rows = [t.head, ...Object.entries(d.months).map(([k, m]) => [k, n(m.m3), n(m.liters, 0), n(m.kwh, 0), n(m.temp, 1), n(m.gas), n(m.extra), n(m.own_cost)]), [], t.headFill, ...d.fills.map((f) => [this._date(f.ts), n(f.liters), n(f.percent), n(f.meter), n(f.cost)])];
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.join(sep)).join("\r\n")], { type: "text/csv" })); a.download = "TankSpotter.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   async _send(type, data) {
     const f = this._form; f.busy = true; this._draw();

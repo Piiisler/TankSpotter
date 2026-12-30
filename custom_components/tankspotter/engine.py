@@ -92,6 +92,8 @@ class Book:
     readings: list[tuple[float, float]] = field(default_factory=list)
     fills: list[Fill] = field(default_factory=list)
     temps: dict[date, float] = field(default_factory=dict)
+    # Weather forecast for the next days.
+    outlook: dict[date, float] = field(default_factory=dict)
     # Gas prices per kWh, valid from a day on.
     prices: list[tuple[date, float]] = field(default_factory=list)
     # Other heating costs per year and kind.
@@ -337,7 +339,9 @@ class Engine:
         level, day, path = now[0] + bonus, self.day_of(self.now), []
         rest = 1 - (self.now - self.start(day)) / DAY
         for _ in range(MAX_FORECAST):
-            level -= rest * self.model.day(self.normal(day) + warmer) * self.factor
+            known = self.book.outlook.get(day)
+            temp = self.normal(day) + warmer if known is None else known
+            level -= rest * self.model.day(temp) * self.factor
             path.append((day, max(0.0, level)))
             if level <= limit:
                 break
@@ -364,9 +368,16 @@ class Engine:
         if len(self.readings) < 3:
             return None
         end = self.readings[-1][0]
+        # Nobody can do anything about last month any more.
+        if self.now - end > 14 * DAY:
+            return None
         # Without a sensor the last reading may be the only one for weeks.
         begin = next((t for t in reversed(self._times) if end - t >= 1.9 * DAY), None)
         if begin is None or begin - self._times[0] < 7 * DAY:
+            return None
+        span = [day for day, _ in self._pieces(begin, end)]
+        # Without the real weather a cold week looks like a leak.
+        if sum(day in self.book.temps for day in span) * 2 <= len(span):
             return None
         model = self.fit(begin + 1)
         expected = self.expect(begin, end, model)

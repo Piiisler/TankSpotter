@@ -2,111 +2,121 @@
   "config": {
     "step": {
       "user": {
-        "title": "Set up a tank",
-        "description": "TankSpotter calculates the level from receipts and the gas meter. It is no measuring device and no gas detector.",
+        "title": "Step 1 of 6: Your tank",
+        "description": "TankSpotter calculates the level from deliveries and the gas meter. It is no measuring device and no gas detector.",
         "data": {
           "name": "Name",
           "capacity": "Tank size",
-          "warn_percent": "Warn at",
-          "meter_entity": "Gas meter",
-          "start_percent": "Known level",
-          "start_time": "When was that?",
-          "start_meter": "Meter at that moment",
-          "meter_now": "Meter right now"
+          "warn_percent": "Warn when the level drops to",
+          "high_percent": "Warn when consumption is higher by"
         },
         "data_description": {
-          "capacity": "The whole tank, not the filling limit",
-          "warn_percent": "The sensor “Level low” turns on at this level",
-          "meter_entity": "Leave empty to enter the meter by hand",
-          "start_percent": "Best taken from the last receipt",
-          "start_meter": "Leave empty if the level is from right now and your meter is a sensor",
-          "meter_now": "With a sensor: matches it to the real meter"
+          "capacity": "The whole tank, not the filling limit. It is on the type plate or in your contract",
+          "warn_percent": "Then the sensor “Level low” turns on",
+          "high_percent": "Compared with what the weather explains"
+        }
+      },
+      "source": {
+        "title": "Step 2 of 6: Your gas meter",
+        "description": "These are the meters Home Assistant already knows. By hand works too, every week or two is enough. You can change this at any time.",
+        "data": {
+          "source": "Where does the reading come from?"
+        }
+      },
+      "other": {
+        "title": "Step 2 of 6: Your gas meter",
+        "description": "Choose the sensor of your gas meter.",
+        "data": {
+          "meter_entity": "Sensor"
+        },
+        "data_description": {
+          "meter_entity": "A counter in m³, litres or cubic feet that never starts again, no daily value"
+        }
+      },
+      "reading": {
+        "title": "Step 2 of 6: Meter right now",
+        "description": "Read the meter, decimals are welcome. If your sensor counts from another value, TankSpotter matches it with this.",
+        "data": {
+          "meter_now": "The meter shows now"
+        }
+      },
+      "start": {
+        "title": "Step 3 of 6: Last delivery",
+        "description": "The last receipt is best. If you know the level of today, simply keep the date.",
+        "data": {
+          "start_percent": "Level afterwards",
+          "start_time": "Date and time",
+          "start_liters": "Litres delivered",
+          "start_meter": "Meter on that day"
+        },
+        "data_description": {
+          "start_meter": "Only needed if the date is not today. Right now it is {reading} m³",
+          "start_liters": "Optional, for the book"
+        }
+      },
+      "weather": {
+        "title": "Step 4 of 6: Weather",
+        "description": "Optional but highly recommended: The colder it is, the more gas the house needs.",
+        "data": {
+          "temperature_entity": "Outdoor temperature",
+          "weather_entity": "Weather"
+        },
+        "data_description": {
+          "temperature_entity": "Makes forecast and warning precise. TankSpotter also reads the last years from the long-term statistics",
+          "weather_entity": "For the next days. Without an outdoor sensor TankSpotter notes the temperature from here, too"
+        }
+      },
+      "costs": {
+        "title": "Step 5 of 6: Costs",
+        "description": "All optional. Have the last gas or heating bill at hand and you are quickly done.",
+        "data": {
+          "price_ct": "Gas price",
+          "kwh_per_m3": "Energy per m³",
+          "annual_kwh": "Gas used in a whole year"
+        },
+        "data_description": {
+          "price_ct": "Including taxes. Leave empty to enter the price with each delivery instead",
+          "kwh_per_m3": "On the gas bill. Leave empty to calculate with propane",
+          "annual_kwh": "On the last bill, helps the forecast in the first year"
         },
         "sections": {
-          "better": {
-            "name": "Calculate better (optional)",
+          "extras": {
+            "name": "Other heating costs of the whole house",
+            "description": "Amounts for a whole year",
             "data": {
-              "temperature_entity": "Outdoor temperature",
-              "annual_kwh": "Yearly consumption on the bill",
-              "kwh_per_m3": "Energy per m³ on the bill",
-              "surcharge_percent": "Other heating costs as a surcharge",
-              "high_percent": "Consumption unusually high from"
+              "year": "Year of the bill",
+              "billing": "Billing service",
+              "rental": "Meter rental",
+              "power": "Electricity",
+              "maintenance": "Maintenance",
+              "other": "Other",
+              "surcharge_percent": "Or simply as a surcharge"
             },
             "data_description": {
-              "temperature_entity": "Important for forecast and warning. Needs long-term statistics",
-              "annual_kwh": "Helps the forecast in the first year",
-              "kwh_per_m3": "Leave empty to calculate with propane",
-              "surcharge_percent": "Only needed without yearly amounts in the card",
-              "high_percent": "This much more than the weather explains"
-            }
-          },
-          "own": {
-            "name": "Own part in a house with several homes (optional)",
-            "data": {
-              "heat_entity": "Own heat meter",
-              "area_percent": "Part of the floor area",
-              "heat_ratio": "Measured heat per kWh of gas"
-            },
-            "data_description": {
-              "area_percent": "Your area divided by the area of the house",
-              "heat_ratio": "Heat of all homes divided by the gas, both are on the heating bill"
+              "surcharge_percent": "Only counts as long as no amount is entered"
             }
           }
         }
       },
-      "reconfigure": {
-        "title": "Change the tank",
+      "own": {
+        "title": "Step 6 of 6: Your part",
+        "description": "Only for houses with several homes, otherwise simply finish. TankSpotter uses this to estimate your own costs.",
         "data": {
-          "name": "Name",
-          "capacity": "Tank size",
-          "warn_percent": "Warn at",
-          "meter_entity": "Gas meter"
+          "heat_entity": "Heat meter of your home",
+          "area_percent": "Your part of the floor area",
+          "heat_ratio": "Measured heat per kWh of gas"
         },
         "data_description": {
-          "capacity": "The whole tank, not the filling limit",
-          "warn_percent": "The sensor “Level low” turns on at this level",
-          "meter_entity": "Leave empty to enter the meter by hand"
-        },
-        "sections": {
-          "better": {
-            "name": "Calculate better (optional)",
-            "data": {
-              "temperature_entity": "Outdoor temperature",
-              "annual_kwh": "Yearly consumption on the bill",
-              "kwh_per_m3": "Energy per m³ on the bill",
-              "surcharge_percent": "Other heating costs as a surcharge",
-              "high_percent": "Consumption unusually high from"
-            },
-            "data_description": {
-              "temperature_entity": "Important for forecast and warning. Needs long-term statistics",
-              "annual_kwh": "Helps the forecast in the first year",
-              "kwh_per_m3": "Leave empty to calculate with propane",
-              "surcharge_percent": "Only needed without yearly amounts in the card",
-              "high_percent": "This much more than the weather explains"
-            }
-          },
-          "own": {
-            "name": "Own part in a house with several homes (optional)",
-            "data": {
-              "heat_entity": "Own heat meter",
-              "area_percent": "Part of the floor area",
-              "heat_ratio": "Measured heat per kWh of gas"
-            },
-            "data_description": {
-              "area_percent": "Your area divided by the area of the house",
-              "heat_ratio": "Heat of all homes divided by the gas, both are on the heating bill"
-            }
-          }
+          "area_percent": "Your area divided by the area of the house",
+          "heat_ratio": "Heat of all homes divided by the gas, both are on the heating bill. Otherwise keep 45"
         }
       }
     },
     "error": {
       "future": "That is in the future.",
       "meter_needed": "The meter reading for that moment is missing.",
-      "meter_order": "The reading does not fit the entries before or after it."
-    },
-    "abort": {
-      "reconfigure_successful": "Saved"
+      "meter_order": "The reading does not fit the entries before or after it.",
+      "missing": "This is still missing."
     }
   },
   "entity": {
@@ -181,6 +191,12 @@
     },
     "meter_jump": {
       "message": "That much gas cannot have been used in this time. Maybe a typo?"
+    },
+    "unknown_reading": {
+      "message": "This reading does not exist any more."
+    },
+    "last_reading": {
+      "message": "This reading is still needed for a delivery."
     }
   },
   "services": {
@@ -249,6 +265,160 @@
           "description": "Only needed with several tanks"
         }
       }
+    },
+    "swap_meter": {
+      "name": "Gas meter replaced",
+      "description": "Simply goes on after a new gas meter was installed.",
+      "fields": {
+        "end": {
+          "name": "Last reading of the old meter",
+          "description": "Empty = calculated"
+        },
+        "start": {
+          "name": "Reading of the new meter",
+          "description": "Often 0"
+        },
+        "entry_id": {
+          "name": "Tank",
+          "description": "Only needed with several tanks"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TankSpotter",
+        "description": "What would you like to change?",
+        "menu_options": {
+          "tank": "Tank and warnings",
+          "source": "Gas meter",
+          "weather": "Weather and outdoor temperature",
+          "price": "Gas price and conversion",
+          "year": "Other heating costs",
+          "own": "Your part"
+        }
+      },
+      "tank": {
+        "title": "Tank and warnings",
+        "data": {
+          "name": "Name",
+          "capacity": "Tank size",
+          "warn_percent": "Warn when the level drops to",
+          "high_percent": "Warn when consumption is higher by"
+        },
+        "data_description": {
+          "capacity": "The whole tank, not the filling limit. It is on the type plate or in your contract",
+          "warn_percent": "Then the sensor “Level low” turns on",
+          "high_percent": "Compared with what the weather explains"
+        }
+      },
+      "source": {
+        "description": "Your book is kept, TankSpotter goes on with the new source.",
+        "data": {
+          "source": "Where does the reading come from?"
+        },
+        "title": "Gas meter"
+      },
+      "other": {
+        "description": "Choose the sensor of your gas meter.",
+        "data": {
+          "meter_entity": "Sensor"
+        },
+        "data_description": {
+          "meter_entity": "A counter in m³, litres or cubic feet that never starts again, no daily value"
+        },
+        "title": "Gas meter"
+      },
+      "reading": {
+        "description": "Read the meter. TankSpotter goes on from this value. Last known reading: {last} m³",
+        "data": {
+          "meter_now": "The meter shows now"
+        },
+        "title": "Meter right now"
+      },
+      "weather": {
+        "description": "Optional but highly recommended: The colder it is, the more gas the house needs.",
+        "data": {
+          "temperature_entity": "Outdoor temperature",
+          "weather_entity": "Weather"
+        },
+        "data_description": {
+          "temperature_entity": "Makes forecast and warning precise. TankSpotter also reads the last years from the long-term statistics",
+          "weather_entity": "For the next days. Without an outdoor sensor TankSpotter notes the temperature from here, too"
+        },
+        "title": "Weather and outdoor temperature"
+      },
+      "price": {
+        "title": "Gas price and conversion",
+        "description": "A new price counts from its date. Older prices are kept for earlier months.",
+        "data": {
+          "price_ct": "Gas price",
+          "since": "Valid from",
+          "kwh_per_m3": "Energy per m³",
+          "annual_kwh": "Gas used in a whole year",
+          "surcharge_percent": "Other heating costs as a surcharge"
+        },
+        "data_description": {
+          "price_ct": "Including taxes. Leave empty to enter the price with each delivery instead",
+          "kwh_per_m3": "On the gas bill. Leave empty to calculate with propane",
+          "annual_kwh": "On the last bill, helps the forecast in the first year",
+          "surcharge_percent": "Only counts as long as no amount is entered"
+        }
+      },
+      "year": {
+        "title": "Other heating costs",
+        "description": "Which year do the amounts belong to?",
+        "data": {
+          "year": "Year"
+        }
+      },
+      "extras": {
+        "title": "Other heating costs {year}",
+        "description": "Amounts for the whole year and the whole house. TankSpotter goes on with them until you enter a new year.",
+        "data": {
+          "billing": "Billing service",
+          "rental": "Meter rental",
+          "power": "Electricity",
+          "maintenance": "Maintenance",
+          "other": "Other"
+        }
+      },
+      "own": {
+        "description": "Only for houses with several homes, otherwise simply finish. TankSpotter uses this to estimate your own costs.",
+        "data": {
+          "heat_entity": "Heat meter of your home",
+          "area_percent": "Your part of the floor area",
+          "heat_ratio": "Measured heat per kWh of gas"
+        },
+        "data_description": {
+          "area_percent": "Your area divided by the area of the house",
+          "heat_ratio": "Heat of all homes divided by the gas, both are on the heating bill. Otherwise keep 45"
+        },
+        "title": "Your part"
+      }
+    },
+    "abort": {
+      "not_loaded": "TankSpotter is still starting. Please try again in a moment."
+    },
+    "error": {
+      "meter_order": "The reading does not fit the entries before or after it.",
+      "meter_jump": "That much gas cannot have been used in this time. Maybe a typo?",
+      "missing": "This is still missing."
+    }
+  },
+  "selector": {
+    "source": {
+      "options": {
+        "by_hand": "I enter the reading by hand",
+        "other": "Choose another sensor"
+      }
+    }
+  },
+  "issues": {
+    "missing_entity": {
+      "title": "{tank}: entity missing",
+      "description": "TankSpotter cannot find these entities any more: {entities}. Were they renamed or deleted? Choose them again under Settings › Devices & services › TankSpotter › Configure."
     }
   }
 }

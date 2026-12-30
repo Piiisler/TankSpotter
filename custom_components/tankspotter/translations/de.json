@@ -2,111 +2,121 @@
   "config": {
     "step": {
       "user": {
-        "title": "Tank einrichten",
-        "description": "TankSpotter berechnet den Füllstand aus Lieferbelegen und Gaszähler. Es ist kein Messgerät und kein Gaswarner.",
+        "title": "Schritt 1 von 6: Dein Tank",
+        "description": "TankSpotter berechnet den Füllstand aus Lieferungen und Gaszähler. Es ist kein Messgerät und kein Gaswarner.",
         "data": {
           "name": "Name",
           "capacity": "Tankgröße",
-          "warn_percent": "Warnen bei",
-          "meter_entity": "Gaszähler",
-          "start_percent": "Bekannter Füllstand",
-          "start_time": "Wann war das?",
-          "start_meter": "Zählerstand zu diesem Zeitpunkt",
-          "meter_now": "Zählerstand jetzt"
+          "warn_percent": "Warnen, wenn der Füllstand sinkt auf",
+          "high_percent": "Warnen, wenn der Verbrauch höher ist um"
         },
         "data_description": {
-          "capacity": "Der ganze Tank, nicht die Füllgrenze",
-          "warn_percent": "Bei diesem Füllstand meldet sich der Sensor „Füllstand niedrig“",
-          "meter_entity": "Leer lassen, wenn du den Zählerstand von Hand einträgst",
-          "start_percent": "Am besten der Wert auf dem letzten Lieferbeleg",
-          "start_meter": "Leer lassen, wenn der bekannte Füllstand von jetzt ist und dein Zähler ein Sensor ist",
-          "meter_now": "Mit Sensor: gleicht ihn mit dem echten Zählwerk ab"
+          "capacity": "Der ganze Tank, nicht die Füllgrenze. Steht auf dem Typenschild oder in deinem Vertrag",
+          "warn_percent": "Dann schaltet der Sensor „Füllstand niedrig“ ein",
+          "high_percent": "Verglichen mit dem, was bei diesem Wetter zu erwarten wäre"
+        }
+      },
+      "source": {
+        "title": "Schritt 2 von 6: Dein Gaszähler",
+        "description": "Hier stehen die Zähler, die Home Assistant schon kennt. Von Hand geht auch, alle ein bis zwei Wochen reicht. Du kannst später jederzeit wechseln.",
+        "data": {
+          "source": "Woher kommt der Zählerstand?"
+        }
+      },
+      "other": {
+        "title": "Schritt 2 von 6: Dein Gaszähler",
+        "description": "Wähle den Sensor deines Gaszählers.",
+        "data": {
+          "meter_entity": "Sensor"
+        },
+        "data_description": {
+          "meter_entity": "Ein fortlaufender Zähler in m³, Liter oder Kubikfuß, kein Tageswert"
+        }
+      },
+      "reading": {
+        "title": "Schritt 2 von 6: Zählerstand jetzt",
+        "description": "Lies das Zählwerk ab, gern mit Nachkommastellen. Zählt dein Sensor von einem anderen Wert aus, gleicht TankSpotter ihn damit ab.",
+        "data": {
+          "meter_now": "Das Zählwerk zeigt jetzt"
+        }
+      },
+      "start": {
+        "title": "Schritt 3 von 6: Letzte Lieferung",
+        "description": "Am besten nimmst du den letzten Lieferbeleg. Kennst du den Füllstand von heute, lass das Datum einfach stehen.",
+        "data": {
+          "start_percent": "Füllstand danach",
+          "start_time": "Datum und Uhrzeit",
+          "start_liters": "Gelieferte Liter",
+          "start_meter": "Zählerstand an diesem Tag"
+        },
+        "data_description": {
+          "start_meter": "Nur nötig, wenn das Datum nicht heute ist. Jetzt sind es {reading} m³",
+          "start_liters": "Freiwillig, steht dann im Tankbuch"
+        }
+      },
+      "weather": {
+        "title": "Schritt 4 von 6: Wetter",
+        "description": "Freiwillig, aber sehr empfohlen: Je kälter es ist, desto mehr Gas braucht das Haus.",
+        "data": {
+          "temperature_entity": "Außentemperatur",
+          "weather_entity": "Wetter"
+        },
+        "data_description": {
+          "temperature_entity": "Macht Prognose und Verbrauchswarnung genau. TankSpotter liest auch die letzten Jahre aus der Langzeitstatistik",
+          "weather_entity": "Für die Vorhersage der nächsten Tage. Ohne Außensensor merkt sich TankSpotter von hier auch die Temperatur"
+        }
+      },
+      "costs": {
+        "title": "Schritt 5 von 6: Kosten",
+        "description": "Alles freiwillig. Leg am besten die letzte Gas- oder Heizkostenabrechnung daneben, dann bist du schnell durch.",
+        "data": {
+          "price_ct": "Gaspreis",
+          "kwh_per_m3": "Energie je m³",
+          "annual_kwh": "Gasverbrauch im ganzen Jahr"
+        },
+        "data_description": {
+          "price_ct": "Mit Steuern. Leer lassen, wenn du den Preis lieber mit jeder Lieferung einträgst",
+          "kwh_per_m3": "Steht auf der Gasrechnung. Leer lassen, dann rechnet TankSpotter mit Propan",
+          "annual_kwh": "Steht auf der letzten Abrechnung und hilft der Prognose im ersten Jahr"
         },
         "sections": {
-          "better": {
-            "name": "Genauer rechnen (freiwillig)",
+          "extras": {
+            "name": "Weitere Heizkosten des ganzen Hauses",
+            "description": "Beträge für ein ganzes Jahr",
             "data": {
-              "temperature_entity": "Außentemperatur",
-              "annual_kwh": "Jahresverbrauch laut Abrechnung",
-              "kwh_per_m3": "Energie je m³ laut Rechnung",
-              "surcharge_percent": "Weitere Heizkosten als Aufschlag",
-              "high_percent": "Verbrauch ungewöhnlich hoch ab"
+              "year": "Jahr der Abrechnung",
+              "billing": "Verbrauchsabrechnung",
+              "rental": "Gerätemiete",
+              "power": "Betriebsstrom",
+              "maintenance": "Wartung",
+              "other": "Sonstiges",
+              "surcharge_percent": "Oder pauschal als Aufschlag"
             },
             "data_description": {
-              "temperature_entity": "Wichtig für Prognose und Warnung. Braucht Langzeitstatistik",
-              "annual_kwh": "Hilft im ersten Jahr bei der Prognose",
-              "kwh_per_m3": "Leer lassen, dann rechnet TankSpotter mit Propan",
-              "surcharge_percent": "Nur nötig, wenn du keine Beträge je Jahr in der Karte einträgst",
-              "high_percent": "So viel mehr, als bei diesem Wetter zu erwarten wäre"
-            }
-          },
-          "own": {
-            "name": "Eigener Anteil im Mehrfamilienhaus (freiwillig)",
-            "data": {
-              "heat_entity": "Eigener Wärmezähler",
-              "area_percent": "Anteil an der Wohnfläche",
-              "heat_ratio": "Gemessene Wärme je kWh Gas"
-            },
-            "data_description": {
-              "area_percent": "Deine Fläche geteilt durch die Fläche des Hauses",
-              "heat_ratio": "Wärme aller Wohnungen geteilt durch das Gas, beides steht auf der Heizkostenabrechnung"
+              "surcharge_percent": "Zählt nur, solange kein Betrag eingetragen ist"
             }
           }
         }
       },
-      "reconfigure": {
-        "title": "Tank ändern",
+      "own": {
+        "title": "Schritt 6 von 6: Dein Anteil",
+        "description": "Nur für Häuser mit mehreren Wohnungen, sonst einfach abschließen. TankSpotter schätzt damit deine eigenen Kosten.",
         "data": {
-          "name": "Name",
-          "capacity": "Tankgröße",
-          "warn_percent": "Warnen bei",
-          "meter_entity": "Gaszähler"
+          "heat_entity": "Wärmezähler deiner Wohnung",
+          "area_percent": "Dein Anteil an der Wohnfläche",
+          "heat_ratio": "Gemessene Wärme je kWh Gas"
         },
         "data_description": {
-          "capacity": "Der ganze Tank, nicht die Füllgrenze",
-          "warn_percent": "Bei diesem Füllstand meldet sich der Sensor „Füllstand niedrig“",
-          "meter_entity": "Leer lassen, wenn du den Zählerstand von Hand einträgst"
-        },
-        "sections": {
-          "better": {
-            "name": "Genauer rechnen (freiwillig)",
-            "data": {
-              "temperature_entity": "Außentemperatur",
-              "annual_kwh": "Jahresverbrauch laut Abrechnung",
-              "kwh_per_m3": "Energie je m³ laut Rechnung",
-              "surcharge_percent": "Weitere Heizkosten als Aufschlag",
-              "high_percent": "Verbrauch ungewöhnlich hoch ab"
-            },
-            "data_description": {
-              "temperature_entity": "Wichtig für Prognose und Warnung. Braucht Langzeitstatistik",
-              "annual_kwh": "Hilft im ersten Jahr bei der Prognose",
-              "kwh_per_m3": "Leer lassen, dann rechnet TankSpotter mit Propan",
-              "surcharge_percent": "Nur nötig, wenn du keine Beträge je Jahr in der Karte einträgst",
-              "high_percent": "So viel mehr, als bei diesem Wetter zu erwarten wäre"
-            }
-          },
-          "own": {
-            "name": "Eigener Anteil im Mehrfamilienhaus (freiwillig)",
-            "data": {
-              "heat_entity": "Eigener Wärmezähler",
-              "area_percent": "Anteil an der Wohnfläche",
-              "heat_ratio": "Gemessene Wärme je kWh Gas"
-            },
-            "data_description": {
-              "area_percent": "Deine Fläche geteilt durch die Fläche des Hauses",
-              "heat_ratio": "Wärme aller Wohnungen geteilt durch das Gas, beides steht auf der Heizkostenabrechnung"
-            }
-          }
+          "area_percent": "Deine Fläche geteilt durch die Fläche des Hauses",
+          "heat_ratio": "Wärme aller Wohnungen geteilt durch das Gas, beides steht auf der Heizkostenabrechnung. Sonst 45 lassen"
         }
       }
     },
     "error": {
       "future": "Das liegt in der Zukunft.",
       "meter_needed": "Für diesen Zeitpunkt fehlt der Zählerstand.",
-      "meter_order": "Der Zählerstand passt nicht zu den Einträgen davor oder danach."
-    },
-    "abort": {
-      "reconfigure_successful": "Gespeichert"
+      "meter_order": "Der Zählerstand passt nicht zu den Einträgen davor oder danach.",
+      "missing": "Diese Angabe fehlt noch."
     }
   },
   "entity": {
@@ -181,6 +191,12 @@
     },
     "meter_jump": {
       "message": "So viel Gas kann in dieser Zeit nicht verbraucht worden sein. Vielleicht vertippt?"
+    },
+    "unknown_reading": {
+      "message": "Diesen Zählerstand gibt es nicht mehr."
+    },
+    "last_reading": {
+      "message": "Dieser Zählerstand wird noch für eine Lieferung gebraucht."
     }
   },
   "services": {
@@ -249,6 +265,160 @@
           "description": "Nur bei mehreren Tanks nötig"
         }
       }
+    },
+    "swap_meter": {
+      "name": "Gaszähler getauscht",
+      "description": "Zählt nach einem Zählertausch einfach weiter.",
+      "fields": {
+        "end": {
+          "name": "Letzter Stand des alten Zählers",
+          "description": "Leer = berechnet"
+        },
+        "start": {
+          "name": "Stand des neuen Zählers",
+          "description": "Oft 0"
+        },
+        "entry_id": {
+          "name": "Tank",
+          "description": "Nur bei mehreren Tanks nötig"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TankSpotter",
+        "description": "Was möchtest du ändern?",
+        "menu_options": {
+          "tank": "Tank und Warnungen",
+          "source": "Gaszähler",
+          "weather": "Wetter und Außentemperatur",
+          "price": "Gaspreis und Umrechnung",
+          "year": "Weitere Heizkosten",
+          "own": "Dein Anteil"
+        }
+      },
+      "tank": {
+        "title": "Tank und Warnungen",
+        "data": {
+          "name": "Name",
+          "capacity": "Tankgröße",
+          "warn_percent": "Warnen, wenn der Füllstand sinkt auf",
+          "high_percent": "Warnen, wenn der Verbrauch höher ist um"
+        },
+        "data_description": {
+          "capacity": "Der ganze Tank, nicht die Füllgrenze. Steht auf dem Typenschild oder in deinem Vertrag",
+          "warn_percent": "Dann schaltet der Sensor „Füllstand niedrig“ ein",
+          "high_percent": "Verglichen mit dem, was bei diesem Wetter zu erwarten wäre"
+        }
+      },
+      "source": {
+        "description": "Dein Tankbuch bleibt erhalten, TankSpotter zählt mit der neuen Quelle weiter.",
+        "data": {
+          "source": "Woher kommt der Zählerstand?"
+        },
+        "title": "Gaszähler"
+      },
+      "other": {
+        "description": "Wähle den Sensor deines Gaszählers.",
+        "data": {
+          "meter_entity": "Sensor"
+        },
+        "data_description": {
+          "meter_entity": "Ein fortlaufender Zähler in m³, Liter oder Kubikfuß, kein Tageswert"
+        },
+        "title": "Gaszähler"
+      },
+      "reading": {
+        "description": "Lies das Zählwerk ab. TankSpotter zählt von diesem Wert aus weiter. Letzter bekannter Stand: {last} m³",
+        "data": {
+          "meter_now": "Das Zählwerk zeigt jetzt"
+        },
+        "title": "Zählerstand jetzt"
+      },
+      "weather": {
+        "description": "Freiwillig, aber sehr empfohlen: Je kälter es ist, desto mehr Gas braucht das Haus.",
+        "data": {
+          "temperature_entity": "Außentemperatur",
+          "weather_entity": "Wetter"
+        },
+        "data_description": {
+          "temperature_entity": "Macht Prognose und Verbrauchswarnung genau. TankSpotter liest auch die letzten Jahre aus der Langzeitstatistik",
+          "weather_entity": "Für die Vorhersage der nächsten Tage. Ohne Außensensor merkt sich TankSpotter von hier auch die Temperatur"
+        },
+        "title": "Wetter und Außentemperatur"
+      },
+      "price": {
+        "title": "Gaspreis und Umrechnung",
+        "description": "Ein neuer Preis gilt ab dem Datum. Ältere Preise bleiben für frühere Monate gespeichert.",
+        "data": {
+          "price_ct": "Gaspreis",
+          "since": "Gültig ab",
+          "kwh_per_m3": "Energie je m³",
+          "annual_kwh": "Gasverbrauch im ganzen Jahr",
+          "surcharge_percent": "Weitere Heizkosten als Aufschlag"
+        },
+        "data_description": {
+          "price_ct": "Mit Steuern. Leer lassen, wenn du den Preis lieber mit jeder Lieferung einträgst",
+          "kwh_per_m3": "Steht auf der Gasrechnung. Leer lassen, dann rechnet TankSpotter mit Propan",
+          "annual_kwh": "Steht auf der letzten Abrechnung und hilft der Prognose im ersten Jahr",
+          "surcharge_percent": "Zählt nur, solange kein Betrag eingetragen ist"
+        }
+      },
+      "year": {
+        "title": "Weitere Heizkosten",
+        "description": "Zu welchem Jahr gehören die Beträge?",
+        "data": {
+          "year": "Jahr"
+        }
+      },
+      "extras": {
+        "title": "Weitere Heizkosten {year}",
+        "description": "Beträge für das ganze Jahr und das ganze Haus. TankSpotter rechnet damit weiter, bis du ein neues Jahr einträgst.",
+        "data": {
+          "billing": "Verbrauchsabrechnung",
+          "rental": "Gerätemiete",
+          "power": "Betriebsstrom",
+          "maintenance": "Wartung",
+          "other": "Sonstiges"
+        }
+      },
+      "own": {
+        "description": "Nur für Häuser mit mehreren Wohnungen, sonst einfach abschließen. TankSpotter schätzt damit deine eigenen Kosten.",
+        "data": {
+          "heat_entity": "Wärmezähler deiner Wohnung",
+          "area_percent": "Dein Anteil an der Wohnfläche",
+          "heat_ratio": "Gemessene Wärme je kWh Gas"
+        },
+        "data_description": {
+          "area_percent": "Deine Fläche geteilt durch die Fläche des Hauses",
+          "heat_ratio": "Wärme aller Wohnungen geteilt durch das Gas, beides steht auf der Heizkostenabrechnung. Sonst 45 lassen"
+        },
+        "title": "Dein Anteil"
+      }
+    },
+    "abort": {
+      "not_loaded": "TankSpotter startet gerade noch. Versuch es gleich noch einmal."
+    },
+    "error": {
+      "meter_order": "Der Zählerstand passt nicht zu den Einträgen davor oder danach.",
+      "meter_jump": "So viel Gas kann in dieser Zeit nicht verbraucht worden sein. Vielleicht vertippt?",
+      "missing": "Diese Angabe fehlt noch."
+    }
+  },
+  "selector": {
+    "source": {
+      "options": {
+        "by_hand": "Ich trage den Zählerstand von Hand ein",
+        "other": "Anderen Sensor auswählen"
+      }
+    }
+  },
+  "issues": {
+    "missing_entity": {
+      "title": "{tank}: Entität fehlt",
+      "description": "TankSpotter findet diese Entitäten nicht mehr: {entities}. Wurden sie umbenannt oder gelöscht? Wähle sie unter Einstellungen › Geräte & Dienste › TankSpotter › Konfigurieren neu aus."
     }
   }
 }
