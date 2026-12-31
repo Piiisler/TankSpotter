@@ -3,18 +3,18 @@ add_delivery:
     time: {selector: {datetime: }}
     liters: {selector: {number: {min: 0, max: 100000, step: any, mode: box, unit_of_measurement: L}}}
     percent: {selector: {number: {min: 0, max: 100, step: any, mode: box, unit_of_measurement: "%"}}}
-    meter: {selector: {number: {min: 0, max: 100000000, step: any, mode: box, unit_of_measurement: m³}}}
+    meter: {selector: {number: {min: 0, max: 100000000, step: any, mode: box}}}
     cost: {selector: {number: {min: 0, max: 100000, step: any, mode: box}}}
     entry_id: {selector: {config_entry: {integration: tankspotter}}}
 set_meter:
   fields:
-    value: {required: true, selector: {number: {min: 0, max: 100000000, step: any, mode: box, unit_of_measurement: m³}}}
+    value: {required: true, selector: {number: {min: 0, max: 100000000, step: any, mode: box}}}
     time: {selector: {datetime: }}
     entry_id: {selector: {config_entry: {integration: tankspotter}}}
 swap_meter:
   fields:
-    end: {selector: {number: {min: 0, max: 100000000, step: any, mode: box, unit_of_measurement: m³}}}
-    start: {required: true, default: 0, selector: {number: {min: 0, max: 100000000, step: any, mode: box, unit_of_measurement: m³}}}
+    end: {selector: {number: {min: 0, max: 100000000, step: any, mode: box}}}
+    start: {required: true, default: 0, selector: {number: {min: 0, max: 100000000, step: any, mode: box}}}
     entry_id: {selector: {config_entry: {integration: tankspotter}}}
 get_statistics:
   fields:

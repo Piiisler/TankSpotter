@@ -4,12 +4,12 @@
 
 [Deutsch](README.md) · **English**
 
-**Knows how full your gas tank is. Without a sensor in the tank.**
+**Knows how full your gas or oil tank is. Without a sensor in the tank.**
 
-TankSpotter is an integration for Home Assistant. It treats your tank like a bank account: each delivery is a deposit, the gas meter is the withdrawal, the level is the balance.
+TankSpotter is an integration for Home Assistant. It treats your tank like a bank account: each delivery is a deposit, the consumption is the withdrawal, the level is the balance.
 
 > [!WARNING]
-> TankSpotter calculates, it does not measure. It is **no gas detector** and does not replace a required gauge. If you smell gas: get out and call for help.
+> TankSpotter calculates, it does not measure. It is **no gas or leak detector** and does not replace a required gauge. If you smell gas: get out and call for help.
 
 ![Overview](docs/bilder/uebersicht.png)
 
@@ -17,23 +17,32 @@ TankSpotter is an integration for Home Assistant. It treats your tank like a ban
 
 ## What you need
 
-- a tank with liquid propane, and its size
-- a gas meter behind it, read by hand or as a sensor in Home Assistant
-- one known level to start with, for example from the last receipt
+A tank, its size, one known level to start with and a source for the consumption:
+
+| Tank | Consumption from |
+|---|---|
+| **Liquid gas** (propane) | the gas meter behind the tank |
+| **Heating oil** | levels you read off, running hours of the burner **or** an oil meter in litres |
+
+Meters work by hand or as a sensor in Home Assistant. For an oil tank a dipstick is enough, too.
 
 ## What it does
 
 - **Level** in percent and litres, with an honest accuracy
 - **Forecast** of the day your warning level is reached. It knows that January needs more gas than May
-- **Calibrates itself:** From the second delivery on it finds out how many litres are in one m³
+- **Calibrates itself:** It finds out from your receipts how many litres are in one m³ of gas or pass the burner in one hour
 - **Consumption** per month, year and heating season, with last year and the outdoor temperature
-- **Costs** of gas and everything else that belongs to heating
+- **Costs** of gas or oil and everything else that belongs to heating
 - **Your part** in a house with several homes, estimated with your heat meter
 - **Two warning sensors:** level low, and more consumption than the weather explains
 
 | Consumption | Costs |
 |---|---|
 | ![Consumption](docs/bilder/verbrauch.png) | ![Costs](docs/bilder/kosten.png) |
+
+### With heating oil
+
+![Oil tank without a meter](docs/bilder/oel.png)
 
 ## Install
 
@@ -43,13 +52,13 @@ Or by hand: **Settings › Marketplace › Add from link**, enter `Piiisler/Tank
 
 ## Set up
 
-**Settings › Devices & services › Add integration › TankSpotter.** A guide takes you through six steps:
+**Settings › Devices & services › Add integration › TankSpotter.** First you choose liquid gas or heating oil, then a guide takes you through six steps:
 
 1. **Tank:** size and when to warn
-2. **Gas meter:** a sensor from the list or entries by hand
-3. **Last delivery:** level, date and meter reading
+2. **Consumption:** gas meter, for oil the level, running hours or oil meter
+3. **Known level:** for example from the last receipt
 4. **Weather:** outdoor temperature and weather service (recommended)
-5. **Costs:** gas price and other heating costs (optional)
+5. **Costs:** price, yearly consumption and other heating costs (optional)
 6. **Your part:** only for houses with several homes (optional)
 
 Then add the card **TankSpotter** to a dashboard (`type: custom:tankspotter-card`). You can change everything later with **Configure**.
@@ -57,6 +66,7 @@ Then add the card **TankSpotter** to a dashboard (`type: custom:tankspotter-card
 ## Everyday use
 
 - **New delivery?** Tap **Receipt** in the card, enter litres and level. TankSpotter finds the meter reading itself.
+- **Oil tank without a meter?** Read it off and tap **Level**, every two to four weeks is enough. The way of measuring cannot be changed later, set up the tank again for that.
 - **No sensor?** Tap **Meter** every week or two, in between it calculates.
 - **Pulse sensor?** An entry under **Meter** matches it to the real meter.
 - **Notifications:** There is a blueprint in `blueprints/automation/tankspotter`.

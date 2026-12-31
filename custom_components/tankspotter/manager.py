@@ -10,7 +10,12 @@ from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.statistics import statistics_during_period
 from homeassistant.components.weather import WeatherEntityFeature
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfTemperature, UnitOfVolume
+from homeassistant.const import (
+    ATTR_UNIT_OF_MEASUREMENT,
+    UnitOfTemperature,
+    UnitOfTime,
+    UnitOfVolume,
+)
 from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
@@ -23,25 +28,39 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
-from homeassistant.util.unit_conversion import TemperatureConverter, VolumeConverter
+from homeassistant.util.unit_conversion import (
+    DurationConverter,
+    TemperatureConverter,
+    VolumeConverter,
+)
 
 from .const import (
     CALM_SECONDS,
     CONF_ANNUAL,
+    CONF_ANNUAL_LITERS,
     CONF_AREA,
     CONF_CAPACITY,
+    CONF_COUNT,
+    CONF_FUEL,
     CONF_HEAT,
     CONF_HEAT_RATIO,
     CONF_HIGH,
     CONF_KWH,
     CONF_METER,
+    CONF_RATE,
     CONF_SURCHARGE,
     CONF_TEMP,
     CONF_WARN,
     CONF_WEATHER,
+    CUBIC,
     DETAILED,
     DOMAIN,
+    GAS,
+    HOURS,
+    LEVEL,
+    LITERS,
     METER_NOW,
+    OIL,
     REFRESH,
     SAVE_SECONDS,
     SILENT_DAYS,
@@ -54,7 +73,26 @@ from .const import (
     START_YEAR,
     STATISTICS,
 )
-from .engine import Book, Engine, Fill, Settings, propane_factor, summarize
+from .engine import (
+    OIL_CO2_PER_LITER,
+    OIL_KWH_PER_LITER,
+    Book,
+    Engine,
+    Fill,
+    Settings,
+    count_levels,
+    propane_factor,
+    summarize,
+)
+
+# Units of the meter, and what turns other units into them.
+UNITS = {
+    CUBIC: (UnitOfVolume.CUBIC_METERS, VolumeConverter),
+    LITERS: (UnitOfVolume.LITERS, VolumeConverter),
+    HOURS: (UnitOfTime.HOURS, DurationConverter),
+}
+# A burner for a family home, until the receipts say more.
+USUAL_RATE = 2.0
 
 type TankSpotterConfigEntry = ConfigEntry[Manager]
 
@@ -62,6 +100,19 @@ type TankSpotterConfigEntry = ConfigEntry[Manager]
 def refuse(key: str) -> ServiceValidationError:
     """An entry that cannot be right, explained in the user's language."""
     return ServiceValidationError(translation_domain=DOMAIN, translation_key=key)
+
+
+def read_count(state: State, count: str = CUBIC) -> float | None:
+    """The value of a meter in cubic metres, litres or hours."""
+    try:
+        value = float(state.state)
+    except ValueError:
+        return None
+    target, converter = UNITS[count]
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    if unit and unit != target and unit in converter.VALID_UNITS:
+        value = converter.convert(value, unit, target)
+    return value if 0 <= value < 1e9 else None
 
 
 class Manager:
@@ -82,7 +133,7 @@ class Manager:
         self.watched: str | None = None
         # Sensor and difference before the counter seemed to start again.
         self.before: list[float] | None = None
-        # After a new gas meter was installed: since when, and the difference.
+        # After a new meter was installed: since when, and the difference.
         self.swaps: list[list[float]] = []
         # Temperatures seen by ourselves, sum and count per day.
         self.felt: dict[str, list[float]] = {}
@@ -101,22 +152,49 @@ class Manager:
         """What the engine needs to know."""
         d = self.entry.data
         elevation = self.hass.config.elevation
+        if self.fuel == OIL:
+            annual = d.get(CONF_ANNUAL_LITERS)
+            kind = {
+                "factor": d.get(CONF_RATE, USUAL_RATE) if self.count == HOURS else 1.0,
+                "kwh_per_liter": OIL_KWH_PER_LITER,
+                "co2_per_liter": OIL_CO2_PER_LITER,
+                "annual_kwh": annual and annual * OIL_KWH_PER_LITER,
+                "price_by_liter": True,
+                "by_level": self.count == LEVEL,
+            }
+            if self.count == HOURS:
+                # The nozzle is a rough guess, only the receipts really know.
+                kind |= {"factor_sigma": 0.25, "factor_limit": 2.0, "learn_levels": True}
+        else:
+            kind = {
+                "factor": propane_factor(elevation),
+                "kwh_per_m3": d.get(CONF_KWH),
+                "annual_kwh": d.get(CONF_ANNUAL),
+            }
         return Settings(
             capacity=d[CONF_CAPACITY],
             warn=d.get(CONF_WARN, 30),
-            factor=propane_factor(elevation),
-            kwh_per_m3=d.get(CONF_KWH),
             high=d.get(CONF_HIGH, 30),
             elevation=elevation,
             surcharge=d.get(CONF_SURCHARGE, 0),
             heat_ratio=d.get(CONF_HEAT_RATIO, 45),
             area=d.get(CONF_AREA, 0),
-            annual_kwh=d.get(CONF_ANNUAL),
+            **kind,
         )
 
     @property
+    def fuel(self) -> str:
+        """Gas or oil."""
+        return self.entry.data.get(CONF_FUEL, GAS)
+
+    @property
+    def count(self) -> str:
+        """What the meter counts. LEVEL means there is none."""
+        return self.entry.data.get(CONF_COUNT, CUBIC)
+
+    @property
     def source(self) -> str | None:
-        """The gas meter, if Home Assistant can read it."""
+        """The meter, if Home Assistant can read it."""
         return self.entry.data.get(CONF_METER)
 
     async def async_start(self) -> None:
@@ -166,11 +244,13 @@ class Manager:
         begin = min(now, begin.timestamp())
         current = d.get(METER_NOW)
         if current is None and self.source and (state := self.hass.states.get(self.source)):
-            current = self.cubic(state)
+            current = read_count(state, self.count)
         first = d.get(START_METER)
-        if first is None:
+        if self.count == LEVEL:
+            first = None
+        elif first is None:
             first, begin = current or 0.0, now
-        self.readings = [[begin, first, True]]
+        self.readings = [] if first is None else [[begin, first, True]]
         if current is not None and now - begin > 60 and current >= first:
             self.readings.append([now, current, True])
         self.fills = [
@@ -190,7 +270,7 @@ class Manager:
         self.watched = self.source
         if d.get(METER_NOW) is not None and self.source:
             if state := self.hass.states.get(self.source):
-                self.raw = self.cubic(state)
+                self.raw = read_count(state, self.count)
             if self.raw is not None:
                 self.offset = d[METER_NOW] - self.raw
 
@@ -210,18 +290,6 @@ class Manager:
 
     # --- meter ----------------------------------------------------------------
 
-    @staticmethod
-    def cubic(state: State) -> float | None:
-        """The value of a meter in cubic metres."""
-        try:
-            value = float(state.state)
-        except ValueError:
-            return None
-        unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-        if unit and unit != UnitOfVolume.CUBIC_METERS and unit in VolumeConverter.VALID_UNITS:
-            value = VolumeConverter.convert(value, unit, UnitOfVolume.CUBIC_METERS)
-        return value if 0 <= value < 1e9 else None
-
     @callback
     def _on_meter(self, event: Event[EventStateChangedData]) -> None:
         if state := event.data["new_state"]:
@@ -229,7 +297,7 @@ class Manager:
 
     @callback
     def _read(self, state: State) -> None:
-        raw = self.cubic(state)
+        raw = read_count(state, self.count)
         if raw is None:
             return
         last = self.readings[-1] if self.readings else None
@@ -302,6 +370,8 @@ class Manager:
     @callback
     def set_meter(self, value: float, when: datetime | None = None) -> None:
         """Enter what the meter shows, now or at an earlier moment."""
+        if self.count == LEVEL:
+            raise refuse("no_meter")
         now = dt_util.utcnow().timestamp()
         ts = now if when is None else dt_util.as_utc(when).timestamp()
         if ts > now + 60:
@@ -339,7 +409,9 @@ class Manager:
 
     @callback
     def swap_meter(self, start: float, end: float | None = None) -> None:
-        """A new gas meter was installed. Our own count simply goes on."""
+        """A new meter was installed. Our own count simply goes on."""
+        if self.count == LEVEL:
+            raise refuse("no_meter")
         if end is not None:
             self.set_meter(end)
         now = dt_util.utcnow().timestamp()
@@ -352,7 +424,7 @@ class Manager:
         """Count with another sensor, or by hand, from this reading on."""
         self.set_meter_only(value)
         state = self.hass.states.get(source) if source else None
-        self.raw = self.cubic(state) if state else None
+        self.raw = read_count(state, self.count) if state else None
         self.offset = 0.0 if self.raw is None else self.readings[-1][1] - self.raw
         self.watched = source
         self.changed()
@@ -403,7 +475,9 @@ class Manager:
             liters is None or not any(f["percent"] is not None and f["ts"] < ts for f in others)
         ):
             raise refuse("percent_needed")
-        if meter is not None:
+        if self.count == LEVEL:
+            meter = None
+        elif meter is not None:
             count = meter + self._swapped(ts)
             known = self.engine.meter_at(ts)
             if known is None or abs(known - count) > 0.005:
@@ -435,7 +509,7 @@ class Manager:
 
     @callback
     def save_costs(self, prices: dict[str, float], extras: dict[str, dict[str, float]]) -> None:
-        """Replace gas prices and other heating costs."""
+        """Replace prices and other heating costs."""
         self.prices = dict(sorted(prices.items()))
         self.extras = {y: v for y, v in sorted(extras.items()) if v}
         self.changed()
@@ -496,13 +570,22 @@ class Manager:
             prices=[(date.fromisoformat(k), v) for k, v in self.prices.items()],
             extras={int(k): v for k, v in self.extras.items()},
         )
+        known, doubtful = {f["id"]: f["meter"] for f in self.fills if f["meter"] is not None}, []
+        if self.count == LEVEL:
+            levels = [Fill(f["id"], f["ts"], 0, f["percent"], f["liters"]) for f in self.fills]
+            book.readings, doubtful = count_levels(levels, settings.capacity)
+            read = [f.id for f in sorted(levels, key=lambda f: f.ts) if f.percent is not None]
+            known = {i: used for i, (_, used) in zip(read, book.readings, strict=True)}
         # Where nobody looked at the meter, the readings around tell its value.
-        rough = Engine(book, settings, now, tz) if any(f["meter"] is None for f in self.fills) else None
+        rough = Engine(book, settings, now, tz) if len(known) < len(self.fills) else None
         for f in self.fills:
-            meter = f["meter"] if rough is None or f["meter"] is not None else rough.meter_at(f["ts"])
+            meter = known.get(f["id"])
+            if meter is None and rough is not None:
+                meter = rough.meter_at(f["ts"])
             if meter is not None:
                 book.fills.append(Fill(f["id"], f["ts"], meter, f["percent"], f["liters"], f["cost"]))
         self.engine = Engine(book, settings, now, tz)
+        self.engine.doubtful += doubtful
         self.table = self.engine.table()
 
     def total(self, first: date, last: date) -> dict[str, float | None]:
@@ -656,6 +739,8 @@ class Manager:
         return {
             "entry_id": self.entry.entry_id,
             "name": self.entry.title,
+            "fuel": self.fuel,
+            "count": self.count,
             "currency": self.hass.config.currency,
             "capacity": s.capacity,
             "warn": s.warn,

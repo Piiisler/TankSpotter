@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, Supp
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
+from .const import CUBIC, DOMAIN, HOURS
 from .manager import Manager, refuse
 
 ENTRY = {vol.Optional("entry_id"): cv.string}
@@ -51,7 +51,14 @@ def async_setup(hass: HomeAssistant) -> None:
         manager = find(hass, call.data.get("entry_id"))
         today = dt_util.now().date()
         first = call.data.get("start") or today - timedelta(days=365)
-        return manager.total(first, call.data.get("end") or today)
+        result = manager.total(first, call.data.get("end") or today)
+        if manager.count != CUBIC:
+            # Neither cubic metres nor gas.
+            counted = result.pop("m3")
+            result["oil"] = result.pop("gas")
+            if manager.count == HOURS:
+                result["hours"] = counted
+        return result
 
     hass.services.async_register(
         DOMAIN, "add_delivery", add_delivery,

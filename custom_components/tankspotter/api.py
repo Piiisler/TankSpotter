@@ -135,7 +135,7 @@ def ws_unread(hass: HomeAssistant, connection: ActiveConnection, msg: Message) -
 @websocket_api.require_admin
 @callback
 def ws_swap(hass: HomeAssistant, connection: ActiveConnection, msg: Message) -> None:
-    """A new gas meter was installed."""
+    """A new meter was installed."""
     if manager := _tank(hass, connection, msg):
         _answer(connection, msg, lambda: manager.swap_meter(msg["start"], msg.get("end")))
 

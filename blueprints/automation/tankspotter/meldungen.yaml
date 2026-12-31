@@ -1,9 +1,9 @@
 blueprint:
   name: TankSpotter – Tank melden
   description: >-
-    Führt eine Aktion aus, wenn der Warnstand erreicht ist oder das Haus deutlich mehr Gas
+    Führt eine Aktion aus, wenn der Warnstand erreicht ist oder das Haus deutlich mehr
     verbraucht, als das Wetter erklärt. In den Aktionen steht der fertige Text als
-    „{{ text }}“ bereit. TankSpotter ist kein Gaswarner.
+    „{{ text }}“ bereit. TankSpotter ist kein Gas- oder Leckwarner.
   domain: automation
   source_url: https://github.com/Piiisler/TankSpotter/blob/main/blueprints/automation/tankspotter/meldungen.yaml
   input:
@@ -29,5 +29,5 @@ variables:
   hoch: !input hoch
   fuellstand: !input fuellstand
   text: >-
-    {% if trigger.id == 'niedrig' %}Der Tank ist noch zu {{ states(fuellstand) | float(0) | round(0) | int }} % voll. Bitte Nachschub bestellen.{% else %}Gasverbrauch {{ state_attr(hoch, 'deviation_percent') }} % höher als bei diesem Wetter üblich: {{ state_attr(hoch, 'liters_per_day') }} statt {{ state_attr(hoch, 'expected_per_day') }} Liter am Tag.{% endif %}
+    {% if trigger.id == 'niedrig' %}Der Tank ist noch zu {{ states(fuellstand) | float(0) | round(0) | int }} % voll. Bitte Nachschub bestellen.{% else %}Verbrauch {{ state_attr(hoch, 'deviation_percent') }} % höher als bei diesem Wetter üblich: {{ state_attr(hoch, 'liters_per_day') }} statt {{ state_attr(hoch, 'expected_per_day') }} Liter am Tag.{% endif %}
 actions: !input aktion

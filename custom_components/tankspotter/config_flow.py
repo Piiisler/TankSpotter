@@ -1,7 +1,7 @@
 """Guided setup in six steps, and the same questions again behind the cogwheel."""
 
 from collections.abc import Mapping
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 import voluptuous as vol
@@ -23,30 +23,41 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_ANNUAL,
+    CONF_ANNUAL_LITERS,
     CONF_AREA,
     CONF_CAPACITY,
+    CONF_COUNT,
+    CONF_FUEL,
     CONF_HEAT,
     CONF_HEAT_RATIO,
     CONF_HIGH,
     CONF_KWH,
     CONF_METER,
+    CONF_RATE,
     CONF_SURCHARGE,
     CONF_TEMP,
     CONF_WARN,
     CONF_WEATHER,
+    CUBIC,
     DOMAIN,
+    GAS,
+    HOURS,
     KINDS,
+    LEVEL,
+    LITERS,
     METER_NOW,
+    OIL,
     START_EXTRAS,
     START_LITERS,
     START_METER,
     START_PERCENT,
     START_PRICE,
     START_TIME,
+    START_VOLUME,
     START_YEAR,
 )
-from .discover import find_heat, find_meters, find_outdoor, find_weather
-from .manager import Manager
+from .discover import find_heat, find_meters, find_oil_meter, find_outdoor, find_weather
+from .manager import USUAL_RATE, Manager, read_count
 
 SOURCE, BY_HAND, OTHER = "source", "by_hand", "other"
 EXTRAS, PRICE, SINCE, YEAR = "extras", "price_ct", "since", "year"
@@ -114,6 +125,36 @@ START = vol.Schema(
         vol.Optional(START_METER): _number("m³", 0, 1e8),
     }
 )
+OIL_METER = {
+    LITERS: vol.Schema(
+        {
+            vol.Optional(CONF_METER): _sensor("volume", "water", "gas"),
+            vol.Optional(METER_NOW): _number("L", 0, 1e8),
+        }
+    ),
+    HOURS: vol.Schema(
+        {
+            # Many of these sensors have a unit but no device class.
+            vol.Optional(CONF_METER): EntitySelector(
+                {
+                    "filter": [
+                        {"domain": "sensor", "device_class": "duration"},
+                        {"domain": "sensor", "unit_of_measurement": ["h", "min", "s"]},
+                    ]
+                }
+            ),
+            vol.Optional(METER_NOW): _number("h", 0, 1e7),
+            vol.Optional(CONF_RATE): _number("L/h", 0.3, 200),
+        }
+    ),
+}
+OIL_START = {
+    vol.Optional(START_VOLUME): _number("L", 0, 100000),
+    vol.Required(START_TIME): DateTimeSelector(),
+    vol.Optional(START_LITERS): _number("L", 0, 100000),
+}
+OIL_PRICE = {vol.Optional(PRICE): _number("ct/L", 0, 10000)}
+OIL_ANNUAL = {vol.Optional(CONF_ANNUAL_LITERS): _number("L", 10, 1e6)}
 WEATHER = vol.Schema(
     {
         vol.Optional(CONF_TEMP): _sensor("temperature"),
@@ -139,9 +180,62 @@ def _missing(user_input: Mapping[str, Any], *keys: str) -> dict[str, str]:
     return {key: "missing" for key in keys if user_input.get(key) is None}
 
 
-def _reading(hass: HomeAssistant, source: str | None) -> float | None:
+def _reading(hass: HomeAssistant, source: str | None, count: str = CUBIC) -> float | None:
     state = hass.states.get(source) if source else None
-    return Manager.cubic(state) if state else None
+    return read_count(state, count) if state else None
+
+
+def _oil_meter(
+    hass: HomeAssistant, count: str, user_input: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """Without an entry the sensor is right."""
+    answers = _clean(user_input)
+    if METER_NOW not in answers:
+        value = _reading(hass, answers.get(CONF_METER), count)
+        if value is not None:
+            answers[METER_NOW] = value
+    return answers, _missing(answers, METER_NOW)
+
+
+def _start_errors(answers: Mapping[str, Any], current: float | None) -> dict[str, str]:
+    """Does the first known level fit to the meter?"""
+    first = answers.get(START_METER)
+    age = dt_util.now() - _begin(answers)
+    if age < timedelta(minutes=-1):
+        return {START_TIME: "future"}
+    if current is None:
+        return {}
+    if first is None and age > timedelta(hours=1):
+        # Without it nobody knows how much was used since then.
+        return {START_METER: "meter_needed"}
+    if first is not None and first > current:
+        return {START_METER: "meter_order"}
+    return {}
+
+
+def _begin(answers: Mapping[str, Any]) -> datetime:
+    begin = dt_util.parse_datetime(answers[START_TIME])
+    return begin.replace(tzinfo=dt_util.get_default_time_zone())
+
+
+def _costs(price: Mapping[Any, Any], bill: Mapping[Any, Any]) -> vol.Schema:
+    """Price and consumption of the fuel, and everything else on the bill."""
+    return vol.Schema(
+        {
+            **price,
+            **bill,
+            vol.Required(EXTRAS): section(
+                vol.Schema(
+                    {
+                        vol.Required(YEAR, default=dt_util.now().year - 1): _number(None, 2000, 2099),
+                        **AMOUNTS,
+                        vol.Optional(CONF_SURCHARGE): _number("%", 0, 200),
+                    }
+                ),
+                {"collapsed": False},
+            ),
+        }
+    )
 
 
 class TankSpotterConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -160,17 +254,110 @@ class TankSpotterConfigFlow(ConfigFlow, domain=DOMAIN):
         return TankSpotterOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """What is in the tank?"""
+        return self.async_show_menu(step_id="user", menu_options=[GAS, OIL])
+
+    async def async_step_gas(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Liquid gas with a gas meter."""
+        self._data = {CONF_FUEL: GAS, CONF_COUNT: CUBIC}
+        return await self.async_step_tank()
+
+    async def async_step_oil(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Heating oil, often without any meter."""
+        self._data = {CONF_FUEL: OIL}
+        return await self.async_step_tank()
+
+    async def async_step_tank(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The tank itself."""
+        oil = self._data[CONF_FUEL] == OIL
         errors = _missing(user_input, CONF_CAPACITY) if user_input is not None else {}
         if user_input is not None and not errors:
             self._data.update(user_input)
-            return await self.async_step_source()
+            return await (self.async_step_oil_count() if oil else self.async_step_source())
         return self.async_show_form(
-            step_id="user",
+            step_id="tank",
             data_schema=self.add_suggested_values_to_schema(
-                _tank(), user_input or {CONF_NAME: "Gastank"}
+                _tank(), user_input or {CONF_NAME: "Öltank" if oil else "Gastank"}
             ),
             errors=errors,
+        )
+
+    async def async_step_oil_count(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """How does the owner know what was used?"""
+        return self.async_show_menu(
+            step_id="oil_count", menu_options=["oil_level", "oil_hours", "oil_liters"]
+        )
+
+    async def async_step_oil_level(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """No meter: read off the level now and then."""
+        self._data |= {CONF_COUNT: LEVEL, CONF_METER: None}
+        return await self.async_step_oil_start()
+
+    async def async_step_oil_hours(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The burner counts its hours."""
+        return self._oil_meter_step(HOURS, user_input) or await self.async_step_oil_start()
+
+    async def async_step_oil_liters(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """An oil meter."""
+        return self._oil_meter_step(LITERS, user_input) or await self.async_step_oil_start()
+
+    def _oil_meter_step(
+        self, count: str, user_input: dict[str, Any] | None
+    ) -> ConfigFlowResult | None:
+        """Sensor and reading on one page. None when all is said."""
+        self._data[CONF_COUNT] = count
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            user_input, errors = _oil_meter(self.hass, count, user_input)
+            if not errors:
+                self._data |= {CONF_METER: None, **user_input}
+                return None
+        found = find_oil_meter(self.hass, count)
+        known = {CONF_METER: found, METER_NOW: _reading(self.hass, found, count)}
+        if count == HOURS:
+            known[CONF_RATE] = USUAL_RATE
+        return self.async_show_form(
+            step_id=f"oil_{count}",
+            data_schema=self.add_suggested_values_to_schema(
+                OIL_METER[count], _clean(known) if user_input is None else user_input
+            ),
+            errors=errors,
+        )
+
+    async def async_step_oil_start(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The last delivery or a level that was read off, in litres."""
+        errors: dict[str, str] = {}
+        current = self._data.get(METER_NOW)
+        if user_input is not None:
+            answers = _clean(user_input)
+            errors = _missing(answers, START_VOLUME) or _start_errors(answers, current)
+            if not errors and answers[START_VOLUME] > self._data[CONF_CAPACITY]:
+                errors = {START_VOLUME: "too_much"}
+            if not errors:
+                percent = answers.pop(START_VOLUME) / self._data[CONF_CAPACITY] * 100
+                self._data |= {
+                    **answers, START_PERCENT: percent, START_TIME: _begin(answers).isoformat()
+                }
+                return await self.async_step_weather()
+        meter = {} if current is None else {vol.Optional(START_METER): _number(None, 0, 1e8)}
+        return self.async_show_form(
+            step_id="oil_start",
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({**OIL_START, **meter}),
+                user_input or {START_TIME: dt_util.now().strftime("%Y-%m-%d %H:%M:%S")},
+            ),
+            errors=errors,
+            description_placeholders={"reading": "" if current is None else f"{current:g}"},
         )
 
     async def async_step_source(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -210,22 +397,11 @@ class TankSpotterConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             answers = _clean(user_input)
-            begin = dt_util.parse_datetime(answers[START_TIME])
-            begin = begin.replace(tzinfo=dt_util.get_default_time_zone())
-            first, age = answers.get(START_METER), dt_util.now() - begin
-            errors = _missing(answers, START_PERCENT)
-            if errors:
-                pass
-            elif age < timedelta(minutes=-1):
-                errors[START_TIME] = "future"
-            elif first is None and age > timedelta(hours=1):
-                # Without it nobody knows how much was used since then.
-                errors[START_METER] = "meter_needed"
-            elif first is not None and first > self._data[METER_NOW]:
-                errors[START_METER] = "meter_order"
-            else:
-                self._data.update(answers)
-                self._data[START_TIME] = begin.isoformat()
+            errors = _missing(answers, START_PERCENT) or _start_errors(
+                answers, self._data[METER_NOW]
+            )
+            if not errors:
+                self._data |= {**answers, START_TIME: _begin(answers).isoformat()}
                 return await self.async_step_weather()
         return self.async_show_form(
             step_id="start",
@@ -242,6 +418,8 @@ class TankSpotterConfigFlow(ConfigFlow, domain=DOMAIN):
         """Temperature and forecast."""
         if user_input is not None:
             self._data.update(_clean(user_input))
+            if self._data[CONF_FUEL] == OIL:
+                return await self.async_step_oil_costs()
             return await self.async_step_costs()
         found = {CONF_TEMP: find_outdoor(self.hass), CONF_WEATHER: find_weather(self.hass)}
         return self.async_show_form(
@@ -252,33 +430,31 @@ class TankSpotterConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_costs(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Everything that is on the heating bill."""
         if user_input is not None:
-            answers = _clean(user_input)
-            extras = _clean(answers.pop(EXTRAS, {}))
-            year = extras.pop(YEAR, None)
-            self._data[CONF_SURCHARGE] = extras.pop(CONF_SURCHARGE, 0)
-            if PRICE in answers:
-                self._data[START_PRICE] = answers.pop(PRICE) / 100
-            if extras and year:
-                self._data |= {START_YEAR: int(year), START_EXTRAS: extras}
-            self._data.update(answers)
-            return await self.async_step_own()
-        schema = vol.Schema(
-            {
-                vol.Optional(PRICE): _number("ct/kWh", 0, 1000),
-                **BILL,
-                vol.Required(EXTRAS): section(
-                    vol.Schema(
-                        {
-                            vol.Required(YEAR, default=dt_util.now().year - 1): _number(None, 2000, 2099),
-                            **AMOUNTS,
-                            vol.Optional(CONF_SURCHARGE): _number("%", 0, 200),
-                        }
-                    ),
-                    {"collapsed": False},
-                ),
-            }
+            return await self._save_costs(user_input)
+        price = {vol.Optional(PRICE): _number("ct/kWh", 0, 1000)}
+        return self.async_show_form(step_id="costs", data_schema=_costs(price, BILL))
+
+    async def async_step_oil_costs(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The same with the price per litre."""
+        if user_input is not None:
+            return await self._save_costs(user_input)
+        return self.async_show_form(
+            step_id="oil_costs", data_schema=_costs(OIL_ANNUAL, OIL_PRICE)
         )
-        return self.async_show_form(step_id="costs", data_schema=schema)
+
+    async def _save_costs(self, user_input: dict[str, Any]) -> ConfigFlowResult:
+        answers = _clean(user_input)
+        extras = _clean(answers.pop(EXTRAS, {}))
+        year = extras.pop(YEAR, None)
+        self._data[CONF_SURCHARGE] = extras.pop(CONF_SURCHARGE, 0)
+        if PRICE in answers:
+            self._data[START_PRICE] = answers.pop(PRICE) / 100
+        if extras and year:
+            self._data |= {START_YEAR: int(year), START_EXTRAS: extras}
+        self._data.update(answers)
+        return await self.async_step_own()
 
     async def async_step_own(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The own part in a house with several homes."""
@@ -316,9 +492,16 @@ class TankSpotterOptionsFlow(OptionsFlow):
         """The menu."""
         if not hasattr(self.config_entry, "runtime_data"):
             return self.async_abort(reason="not_loaded")
+        m = self._manager
+        if m.fuel == GAS:
+            special = ["source", "price"]
+        else:
+            special = [*([] if m.count == LEVEL else [f"oil_{m.count}"]), "oil_price"]
         return self.async_show_menu(
             step_id="init",
-            menu_options=["tank", "source", "weather", "price", "year", "own"],
+            menu_options=[
+                "tank", *special[:-1], "weather", special[-1], "year", "own",
+            ],
         )
 
     async def async_step_tank(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -361,6 +544,45 @@ class TankSpotterOptionsFlow(OptionsFlow):
             data_schema=self.add_suggested_values_to_schema(OTHER_METER, self.config_entry.data),
         )
 
+    async def async_step_oil_hours(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The burner counts its hours."""
+        return self._oil_meter_step(user_input)
+
+    async def async_step_oil_liters(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """An oil meter."""
+        return self._oil_meter_step(user_input)
+
+    def _oil_meter_step(self, user_input: dict[str, Any] | None) -> ConfigFlowResult:
+        """Another sensor or by hand, the count goes on from the reading."""
+        m, errors = self._manager, {}
+        if user_input is not None:
+            given = _clean(user_input)
+            if METER_NOW not in given and given.get(CONF_METER) == m.source:
+                # Only the litres per hour were changed.
+                return self._save((CONF_RATE,), given)
+            user_input, errors = _oil_meter(self.hass, m.count, user_input)
+            if not errors:
+                try:
+                    m.change_source(user_input.get(CONF_METER), user_input[METER_NOW])
+                except ServiceValidationError as err:
+                    errors[METER_NOW] = err.translation_key or "meter_order"
+                else:
+                    return self._save((CONF_METER, CONF_RATE), user_input)
+        last = round(m.shown(*m.readings[-1][:2]), 2)
+        known = dict(self.config_entry.data)
+        return self.async_show_form(
+            step_id=f"oil_{m.count}",
+            data_schema=self.add_suggested_values_to_schema(
+                OIL_METER[m.count], known if user_input is None else user_input
+            ),
+            errors=errors,
+            description_placeholders={"last": f"{last:g}"},
+        )
+
     async def async_step_reading(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -400,27 +622,39 @@ class TankSpotterOptionsFlow(OptionsFlow):
 
     async def async_step_price(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Gas price, energy per m³ and the last bill."""
+        price = {vol.Optional(PRICE): _number("ct/kWh", 0, 1000)}
+        return self._price_step("price", price, BILL, user_input)
+
+    async def async_step_oil_price(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Oil price and the usual consumption."""
+        return self._price_step("oil_price", OIL_PRICE, OIL_ANNUAL, user_input)
+
+    def _price_step(
+        self, step: str, price: Mapping[Any, Any], bill: Mapping[Any, Any], user_input: dict[str, Any] | None
+    ) -> ConfigFlowResult:
         m = self._manager
         if user_input is not None:
             if user_input.get(PRICE) is not None:
                 m.save_costs({**m.prices, user_input[SINCE]: user_input[PRICE] / 100}, m.extras)
-            return self._save((CONF_KWH, CONF_ANNUAL, CONF_SURCHARGE), user_input)
-        since, price = list(m.prices.items())[-1] if m.prices else (None, None)
+            return self._save((*(str(key) for key in bill), CONF_SURCHARGE), user_input)
+        since, paid = list(m.prices.items())[-1] if m.prices else (None, None)
         schema = vol.Schema(
             {
-                vol.Optional(PRICE): _number("ct/kWh", 0, 1000),
+                **price,
                 vol.Required(SINCE): DateSelector(),
-                **BILL,
+                **bill,
                 vol.Optional(CONF_SURCHARGE): _number("%", 0, 200),
             }
         )
         known = {
             **self.config_entry.data,
-            PRICE: None if price is None else round(price * 100, 4),
+            PRICE: None if paid is None else round(paid * 100, 4),
             SINCE: since or f"{dt_util.now().year}-01-01",
         }
         return self.async_show_form(
-            step_id="price", data_schema=self.add_suggested_values_to_schema(schema, known)
+            step_id=step, data_schema=self.add_suggested_values_to_schema(schema, known)
         )
 
     async def async_step_year(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

@@ -2,8 +2,20 @@
   "config": {
     "step": {
       "user": {
+        "title": "What is in your tank?",
+        "description": "TankSpotter calculates the level from deliveries and consumption. It is no measuring device, no gas detector and no leak detector.",
+        "menu_options": {
+          "gas": "Liquid gas",
+          "oil": "Heating oil"
+        },
+        "menu_option_descriptions": {
+          "gas": "Propane tank with a gas meter behind it",
+          "oil": "With or without a meter"
+        }
+      },
+      "tank": {
         "title": "Step 1 of 6: Your tank",
-        "description": "TankSpotter calculates the level from deliveries and the gas meter. It is no measuring device and no gas detector.",
+        "description": "You can change all of this later.",
         "data": {
           "name": "Name",
           "capacity": "Tank size",
@@ -11,7 +23,7 @@
           "high_percent": "Warn when consumption is higher by"
         },
         "data_description": {
-          "capacity": "The whole tank, not the filling limit. It is on the type plate or in your contract",
+          "capacity": "The whole tank, not the filling limit. It is on the type plate or in your papers. Add up tanks that are connected",
           "warn_percent": "Then the sensor “Level low” turns on",
           "high_percent": "Compared with what the weather explains"
         }
@@ -54,9 +66,64 @@
           "start_liters": "Optional, for the book"
         }
       },
+      "oil_count": {
+        "title": "Step 2 of 6: How to measure",
+        "description": "How does TankSpotter know how much oil you use? If you have all three, take the oil meter.",
+        "menu_options": {
+          "oil_level": "I read off the level",
+          "oil_hours": "Running hours of the burner",
+          "oil_liters": "Oil meter in litres"
+        },
+        "menu_option_descriptions": {
+          "oil_level": "With a dipstick, a tube or a scale on the tank, now and then is enough",
+          "oil_hours": "Shown on the boiler or a sensor in Home Assistant",
+          "oil_liters": "A meter in the oil pipe, by hand or as a sensor"
+        }
+      },
+      "oil_hours": {
+        "title": "Step 2 of 6: Running hours",
+        "description": "With a sensor everything runs by itself, without one you enter the hours in the card now and then.",
+        "data": {
+          "meter_entity": "Sensor",
+          "meter_now": "The meter shows now",
+          "liters_per_hour": "Oil per running hour"
+        },
+        "data_description": {
+          "meter_entity": "Leave empty to enter readings by hand. It has to be a counter that goes on, no daily value",
+          "meter_now": "What the boiler shows. Leave empty if the sensor shows the same",
+          "liters_per_hour": "In the service report, often about 2 litres for a family home. TankSpotter finds out more precisely with each known level"
+        }
+      },
+      "oil_liters": {
+        "title": "Step 2 of 6: Oil meter",
+        "description": "With a sensor everything runs by itself, without one you enter the reading in the card now and then.",
+        "data": {
+          "meter_entity": "Sensor",
+          "meter_now": "The meter shows now"
+        },
+        "data_description": {
+          "meter_entity": "Leave empty to enter readings by hand. It has to be a counter that goes on, no daily value",
+          "meter_now": "What the meter shows. Leave empty if the sensor shows the same"
+        }
+      },
+      "oil_start": {
+        "title": "Step 3 of 6: Known level",
+        "description": "How much oil was in the tank, and when? The easiest way is to read it off now and keep the date. The level after the last delivery works, too.",
+        "data": {
+          "start_volume": "Oil in the tank",
+          "start_time": "Date and time",
+          "start_liters": "Freshly delivered part",
+          "start_meter": "Meter on that day"
+        },
+        "data_description": {
+          "start_volume": "If you only know percent: tank size times percent divided by 100",
+          "start_liters": "Optional, only if this is the level after a delivery",
+          "start_meter": "Only needed if the date is not today. Right now it is {reading}"
+        }
+      },
       "weather": {
         "title": "Step 4 of 6: Weather",
-        "description": "Optional but highly recommended: The colder it is, the more gas the house needs.",
+        "description": "Optional but highly recommended: The colder it is, the more the house needs.",
         "data": {
           "temperature_entity": "Outdoor temperature",
           "weather_entity": "Weather"
@@ -98,17 +165,47 @@
           }
         }
       },
+      "oil_costs": {
+        "title": "Step 5 of 6: Consumption and costs",
+        "description": "All optional. With the yearly consumption the forecast works from the first day on.",
+        "data": {
+          "annual_liters": "Oil used in a whole year",
+          "price_ct": "Oil price"
+        },
+        "data_description": {
+          "annual_liters": "Roughly is enough, for example the deliveries of the last years divided by the number of years",
+          "price_ct": "Per litre including taxes, the same number as euros per 100 litres. Leave empty to enter the price with each delivery instead"
+        },
+        "sections": {
+          "extras": {
+            "name": "Other heating costs of the whole house",
+            "description": "Amounts for a whole year",
+            "data": {
+              "year": "Year of the bill",
+              "billing": "Billing service",
+              "rental": "Meter rental",
+              "power": "Electricity",
+              "maintenance": "Maintenance",
+              "other": "Other",
+              "surcharge_percent": "Or simply as a surcharge"
+            },
+            "data_description": {
+              "surcharge_percent": "Only counts as long as no amount is entered"
+            }
+          }
+        }
+      },
       "own": {
         "title": "Step 6 of 6: Your part",
         "description": "Only for houses with several homes, otherwise simply finish. TankSpotter uses this to estimate your own costs.",
         "data": {
           "heat_entity": "Heat meter of your home",
           "area_percent": "Your part of the floor area",
-          "heat_ratio": "Measured heat per kWh of gas"
+          "heat_ratio": "Measured heat per kWh of fuel"
         },
         "data_description": {
           "area_percent": "Your area divided by the area of the house",
-          "heat_ratio": "Heat of all homes divided by the gas, both are on the heating bill. Otherwise keep 45"
+          "heat_ratio": "Heat of all homes divided by the energy of gas or oil, both are on the heating bill. Otherwise keep 45"
         }
       }
     },
@@ -116,7 +213,8 @@
       "future": "That is in the future.",
       "meter_needed": "The meter reading for that moment is missing.",
       "meter_order": "The reading does not fit the entries before or after it.",
-      "missing": "This is still missing."
+      "missing": "This is still missing.",
+      "too_much": "That much does not fit into the tank."
     }
   },
   "entity": {
@@ -190,13 +288,16 @@
       "message": "TankSpotter is not loaded."
     },
     "meter_jump": {
-      "message": "That much gas cannot have been used in this time. Maybe a typo?"
+      "message": "That much cannot have been used in this time. Maybe a typo?"
     },
     "unknown_reading": {
       "message": "This reading does not exist any more."
     },
     "last_reading": {
       "message": "This reading is still needed for a delivery."
+    },
+    "no_meter": {
+      "message": "This tank has no meter. Enter the level instead."
     }
   },
   "services": {
@@ -232,11 +333,11 @@
     },
     "set_meter": {
       "name": "Enter the meter",
-      "description": "Enters the reading of the gas meter.",
+      "description": "Enters the reading of the meter: gas meter, oil meter or running hours.",
       "fields": {
         "value": {
           "name": "Meter",
-          "description": "In m³"
+          "description": "The way the meter counts: m³, litres or hours"
         },
         "time": {
           "name": "Time",
@@ -267,8 +368,8 @@
       }
     },
     "swap_meter": {
-      "name": "Gas meter replaced",
-      "description": "Simply goes on after a new gas meter was installed.",
+      "name": "Meter replaced",
+      "description": "Simply goes on after a new meter was installed.",
       "fields": {
         "end": {
           "name": "Last reading of the old meter",
@@ -293,8 +394,11 @@
         "menu_options": {
           "tank": "Tank and warnings",
           "source": "Gas meter",
+          "oil_hours": "Running hours",
+          "oil_liters": "Oil meter",
           "weather": "Weather and outdoor temperature",
           "price": "Gas price and conversion",
+          "oil_price": "Oil price and consumption",
           "year": "Other heating costs",
           "own": "Your part"
         }
@@ -308,7 +412,7 @@
           "high_percent": "Warn when consumption is higher by"
         },
         "data_description": {
-          "capacity": "The whole tank, not the filling limit. It is on the type plate or in your contract",
+          "capacity": "The whole tank, not the filling limit. It is on the type plate or in your papers. Add up tanks that are connected",
           "warn_percent": "Then the sensor “Level low” turns on",
           "high_percent": "Compared with what the weather explains"
         }
@@ -337,8 +441,34 @@
         },
         "title": "Meter right now"
       },
+      "oil_hours": {
+        "title": "Running hours",
+        "description": "Your book is kept, TankSpotter goes on with the new source. Last known reading: {last}",
+        "data": {
+          "meter_entity": "Sensor",
+          "meter_now": "The meter shows now",
+          "liters_per_hour": "Oil per running hour"
+        },
+        "data_description": {
+          "meter_entity": "Leave empty to enter readings by hand. It has to be a counter that goes on, no daily value",
+          "meter_now": "Only needed when you change the source",
+          "liters_per_hour": "In the service report, often about 2 litres for a family home. TankSpotter finds out more precisely with each known level"
+        }
+      },
+      "oil_liters": {
+        "title": "Oil meter",
+        "description": "Your book is kept, TankSpotter goes on with the new source. Last known reading: {last}",
+        "data": {
+          "meter_entity": "Sensor",
+          "meter_now": "The meter shows now"
+        },
+        "data_description": {
+          "meter_entity": "Leave empty to enter readings by hand. It has to be a counter that goes on, no daily value",
+          "meter_now": "Only needed when you change the source"
+        }
+      },
       "weather": {
-        "description": "Optional but highly recommended: The colder it is, the more gas the house needs.",
+        "description": "Optional but highly recommended: The colder it is, the more the house needs.",
         "data": {
           "temperature_entity": "Outdoor temperature",
           "weather_entity": "Weather"
@@ -366,6 +496,21 @@
           "surcharge_percent": "Only counts as long as no amount is entered"
         }
       },
+      "oil_price": {
+        "title": "Oil price and consumption",
+        "description": "A new price counts from its date. Older prices are kept for earlier months.",
+        "data": {
+          "price_ct": "Oil price",
+          "since": "Valid from",
+          "annual_liters": "Oil used in a whole year",
+          "surcharge_percent": "Other heating costs as a surcharge"
+        },
+        "data_description": {
+          "price_ct": "Per litre including taxes, the same number as euros per 100 litres. Leave empty to enter the price with each delivery instead",
+          "annual_liters": "Roughly is enough, for example the deliveries of the last years divided by the number of years",
+          "surcharge_percent": "Only counts as long as no amount is entered"
+        }
+      },
       "year": {
         "title": "Other heating costs",
         "description": "Which year do the amounts belong to?",
@@ -389,11 +534,11 @@
         "data": {
           "heat_entity": "Heat meter of your home",
           "area_percent": "Your part of the floor area",
-          "heat_ratio": "Measured heat per kWh of gas"
+          "heat_ratio": "Measured heat per kWh of fuel"
         },
         "data_description": {
           "area_percent": "Your area divided by the area of the house",
-          "heat_ratio": "Heat of all homes divided by the gas, both are on the heating bill. Otherwise keep 45"
+          "heat_ratio": "Heat of all homes divided by the energy of gas or oil, both are on the heating bill. Otherwise keep 45"
         },
         "title": "Your part"
       }
@@ -403,7 +548,7 @@
     },
     "error": {
       "meter_order": "The reading does not fit the entries before or after it.",
-      "meter_jump": "That much gas cannot have been used in this time. Maybe a typo?",
+      "meter_jump": "That much cannot have been used in this time. Maybe a typo?",
       "missing": "This is still missing."
     }
   },

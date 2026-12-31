@@ -14,10 +14,14 @@ TANK = {"name": "Gastank", "capacity": 4850, "warn_percent": 30, "high_percent":
 NOW = "2031-01-20 11:00:00"
 
 
-async def wizard(hass, *answers):
+async def wizard(hass, *answers, fuel="gas", count=None):
     """Walk through the steps, stop at the first form that complains."""
     r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert (r["type"], r["step_id"], r["menu_options"]) == ("menu", "user", ["gas", "oil"])
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": fuel})
     for step, data in answers:
+        if r["type"] == "menu":
+            r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": f"oil_{count}"})
         assert (r["type"], r["step_id"]) == ("form", step), r
         r = await hass.config_entries.flow.async_configure(r["flow_id"], data)
         if r["type"] == "form" and r["errors"]:
@@ -42,7 +46,7 @@ async def test_everything_by_hand(hass):
     hass.states.async_set("sensor.aussentemperatur", 3, {"device_class": "temperature", "state_class": "measurement", "unit_of_measurement": "°C"})
     hass.states.async_set("weather.home", "sunny", {})
     r = await wizard(
-        hass, ("user", TANK), ("source", {"source": "by_hand"}), ("reading", {"meter_now": 560}),
+        hass, ("tank", TANK), ("source", {"source": "by_hand"}), ("reading", {"meter_now": 560}),
         ("start", {"start_percent": 80, "start_time": "2031-01-15 08:00:00", "start_meter": 500, "start_liters": 2000}),
         ("weather", {"temperature_entity": "sensor.aussentemperatur", "weather_entity": "weather.home"}),
         ("costs", {"price_ct": 12.5, "annual_kwh": 40000, "extras": {"year": 2030, "rental": 365, "power": 100}}),
@@ -61,7 +65,7 @@ async def test_everything_by_hand(hass):
 
 async def test_only_what_is_necessary(hass):
     r = await wizard(
-        hass, ("user", TANK), ("source", {"source": "by_hand"}), ("reading", {"meter_now": 7}),
+        hass, ("tank", TANK), ("source", {"source": "by_hand"}), ("reading", {"meter_now": 7}),
         ("start", {"start_percent": 60, "start_time": NOW}), ("weather", {}), ("costs", {"extras": {"year": 2030}}), ("own", {"heat_ratio": 45}),
     )
     m = r["result"].runtime_data
@@ -71,7 +75,7 @@ async def test_only_what_is_necessary(hass):
 async def test_pulse_sensor_from_the_list(hass, freezer):
     hass.states.async_set(M, 3, {"unit_of_measurement": "m³", "device_class": "gas", "state_class": "total_increasing", "friendly_name": "Gaszähler"})
     r = await wizard(
-        hass, ("user", TANK), ("source", {"source": M}), ("reading", {"meter_now": 1100}),
+        hass, ("tank", TANK), ("source", {"source": M}), ("reading", {"meter_now": 1100}),
         ("start", {"start_percent": 80, "start_time": "2031-01-10 08:00:00", "start_meter": 1000}),
         ("weather", {}), ("costs", {"extras": {"year": 2030}}), ("own", {"heat_ratio": 45}),
     )
@@ -86,7 +90,7 @@ async def test_pulse_sensor_from_the_list(hass, freezer):
     ({"start_time": "2031-01-15 08:00:00", "start_meter": 9}, "start_meter", "meter_order"),
 ])
 async def test_mistakes(hass, start, field, error):
-    r = await wizard(hass, ("user", TANK), ("source", {"source": "by_hand"}), ("reading", {"meter_now": 7}), ("start", {"start_percent": 80, **start}))
+    r = await wizard(hass, ("tank", TANK), ("source", {"source": "by_hand"}), ("reading", {"meter_now": 7}), ("start", {"start_percent": 80, **start}))
     assert r["type"] == "form" and r["errors"] == {field: error}
 
 
@@ -95,9 +99,9 @@ async def test_nothing_is_guessed(hass):
     no_size = {k: v for k, v in TANK.items() if k != "capacity"}
     hand = ("source", {"source": "by_hand"})
     for steps, field in (
-        ([("user", no_size)], "capacity"),
-        ([("user", TANK), hand, ("reading", {})], "meter_now"),
-        ([("user", TANK), hand, ("reading", {"meter_now": 5}), ("start", {"start_time": NOW})], "start_percent"),
+        ([("tank", no_size)], "capacity"),
+        ([("tank", TANK), hand, ("reading", {})], "meter_now"),
+        ([("tank", TANK), hand, ("reading", {"meter_now": 5}), ("start", {"start_time": NOW})], "start_percent"),
     ):
         assert (await wizard(hass, *steps))["errors"] == {field: "missing"}
 

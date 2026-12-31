@@ -1,7 +1,7 @@
 """The arithmetic of TankSpotter. Knows nothing about Home Assistant.
 
-The tank works like a bank account: every delivery is a deposit, the gas meter
-is the withdrawal and the balance is the level. Two things make it better than
+The tank works like a bank account: every delivery is a deposit, the meter is
+the withdrawal and the balance is the level. Two things make it better than
 a simple subtraction:
 
 * The conversion from cubic metres to litres calibrates itself. Between two
@@ -10,6 +10,10 @@ a simple subtraction:
 * Consumption is split into a fixed part (hot water) and a part that grows with
   the cold (heating). That gives fair months from few readings and a forecast
   that knows the difference between January and May.
+
+The meter counts cubic metres of gas, litres of oil or the hours of a burner.
+An oil tank without any meter works too: every level that was read off tells
+how much was used since the one before.
 """
 
 from bisect import bisect_right
@@ -42,6 +46,12 @@ FACTOR_LIMIT = 0.25
 # Gross calorific value, the one heating bills use.
 PROPANE_KWH_PER_LITER = 7.09
 PROPANE_CO2_PER_LITER = 1.52
+# Heating oil: what German heating bills calculate with.
+OIL_KWH_PER_LITER = 10.0
+OIL_CO2_PER_LITER = 2.68
+# Nobody reads a level exactly. More oil than before by this part of the tank
+# is no inaccuracy any more but a delivery that was not entered.
+RISE = 0.05
 # Bills share 30 % of the costs by floor area and 70 % by consumption.
 BY_AREA = 0.3
 MAX_FORECAST = 730
@@ -73,6 +83,17 @@ class Settings:
     warn: float = 30
     factor: float = 3.8
     kwh_per_m3: float | None = None
+    kwh_per_liter: float = PROPANE_KWH_PER_LITER
+    co2_per_liter: float = PROPANE_CO2_PER_LITER
+    # One standard deviation of the conversion before any receipt, as a part.
+    factor_sigma: float = FACTOR_SIGMA
+    factor_limit: float = FACTOR_LIMIT
+    # Entered prices are per litre (oil) and not per kWh (gas).
+    price_by_liter: bool = False
+    # Levels between two deliveries help to calibrate, too.
+    learn_levels: bool = False
+    # No meter, consumption is what is missing between two known levels.
+    by_level: bool = False
     high: float = 30
     elevation: float = 250
     surcharge: float = 0
@@ -94,7 +115,7 @@ class Book:
     temps: dict[date, float] = field(default_factory=dict)
     # Weather forecast for the next days.
     outlook: dict[date, float] = field(default_factory=dict)
-    # Gas prices per kWh, valid from a day on.
+    # Prices per kWh or litre, valid from a day on.
     prices: list[tuple[date, float]] = field(default_factory=list)
     # Other heating costs per year and kind.
     extras: dict[int, dict[str, float]] = field(default_factory=dict)
@@ -104,7 +125,7 @@ class Book:
 
 @dataclass
 class Model:
-    """Cubic metres per day: a fixed part and a part per degree of cold."""
+    """What the meter counts per day: a fixed part and a part per degree of cold."""
 
     base: float
     slope: float
@@ -112,6 +133,32 @@ class Model:
     def day(self, temp: float) -> float:
         """Expected consumption of a whole day."""
         return self.base + self.slope * max(0.0, HEATING_LIMIT - temp)
+
+
+def count_levels(
+    fills: Iterable[Fill], capacity: float
+) -> tuple[list[tuple[float, float]], list[str]]:
+    """The meter a tank without one would have: litres used at each known level.
+
+    Also returns the levels that only a forgotten delivery can explain.
+    """
+    readings: list[tuple[float, float]] = []
+    doubtful = []
+    delivered = shift = 0.0
+    for fill in sorted(fills, key=lambda f: f.ts):
+        delivered += fill.liters or 0
+        if fill.percent is None:
+            continue
+        gone = delivered - capacity * fill.percent / 100
+        last = readings[-1][1] if readings else 0.0
+        if not readings:
+            shift = -gone
+        elif last - gone - shift > capacity * RISE:
+            doubtful.append(fill.id)
+            shift = last - gone
+        # A litre more than before is a matter of reading, the count waits for it.
+        readings.append((fill.ts, max(last, gone + shift)))
+    return readings, doubtful
 
 
 class Engine:
@@ -178,7 +225,7 @@ class Engine:
     # --- consumption ----------------------------------------------------------
 
     def _spans(self, end: float | None = None) -> list[tuple[float, float, float]]:
-        """Periods of at least a day between two readings: start, end, m³."""
+        """Periods of at least a day between two readings: start, end, used."""
         spans, last = [], None
         for ts, value in self.readings:
             if end is not None and ts > end:
@@ -193,9 +240,10 @@ class Engine:
     def fit(self, end: float | None = None) -> Model | None:
         """Find fixed and cold-dependent part from everything measured so far."""
         spans = self._spans(end)
-        if not spans:
+        # The yearly consumption alone is enough for a first forecast.
+        if not spans and not (self.set.annual_kwh and self.readings):
             return None
-        latest = spans[-1][1]
+        latest = spans[-1][1] if spans else self.readings[-1][0]
         dd = dh = hh = dy = hy = 0.0
         for a, b, used in spans:
             days = cold = 0.0
@@ -210,10 +258,10 @@ class Engine:
             dy += weight * days * used
             hy += weight * cold * used
         if self.set.annual_kwh:
-            year = [spans[-1][1] - i * DAY for i in range(365)]
+            year = [latest - i * DAY for i in range(365)]
             cold = sum(max(0.0, HEATING_LIMIT - self.normal(self.day_of(ts))) for ts in year)
             used = self.set.annual_kwh / (
-                self.set.kwh_per_m3 or self.set.factor * PROPANE_KWH_PER_LITER
+                self.set.kwh_per_m3 or self.set.factor * self.set.kwh_per_liter
             )
             weight = BILL_DAYS / 365**2
             dd += weight * 365 * 365
@@ -236,7 +284,7 @@ class Engine:
         return Model(base, slope)
 
     def expect(self, a: float, b: float, model: Model | None = None) -> float:
-        """Expected consumption of a period in m³."""
+        """Expected consumption of a period."""
         model = model or self.model
         if model is None:
             return 0.0
@@ -258,7 +306,7 @@ class Engine:
         return z0 + (z1 - z0) * share
 
     def days(self) -> dict[date, float]:
-        """Consumption per calendar day in m³, from the first reading to now."""
+        """Consumption per calendar day, from the first reading to now."""
         result: dict[date, float] = {}
         points = list(self.readings)
         if points and self.now > points[-1][0]:
@@ -278,8 +326,11 @@ class Engine:
     # --- the tank -------------------------------------------------------------
 
     def _calibrate(self) -> tuple[float, float, bool, list[str]]:
-        """Litres per m³, learned from the receipts."""
-        assumed, sigma = self.set.factor, self.set.factor * FACTOR_SIGMA
+        """Litres per m³ or burner hour, learned from the receipts."""
+        assumed, sigma = self.set.factor, self.set.factor * self.set.factor_sigma
+        if self.set.by_level:
+            # The count was made from the levels, there is nothing to learn.
+            return 1.0, 0.0, True, []
         used = gas = 0.0
         pairs, doubtful = 0, []
         before: Fill | None = None
@@ -288,16 +339,20 @@ class Engine:
             if fill.percent is None:
                 between += fill.liters or 0
                 continue
-            if before is not None and fill.liters is not None:
+            known = fill.liters is not None or self.set.learn_levels
+            if before is not None and known:
                 m3 = fill.meter - before.meter
                 gone = self.set.capacity * (before.percent - fill.percent) / 100
-                liters = gone + fill.liters + between
+                liters = gone + (fill.liters or 0) + between
                 # Less than a tenth of a tank says nothing about the conversion.
                 if m3 * assumed >= self.set.capacity * 0.1:
-                    if abs(liters / m3 / assumed - 1) <= FACTOR_LIMIT:
+                    if abs(liters / m3 / assumed - 1) <= self.set.factor_limit:
                         used, gas, pairs = used + liters, gas + m3, pairs + 1
                     else:
                         doubtful.append(fill.id)
+                elif fill.liters is None:
+                    # Too early, the next one tells more.
+                    continue
             before, between = fill, 0.0
         if not pairs:
             return assumed, sigma, False, doubtful
@@ -385,6 +440,8 @@ class Engine:
             return None
         actual = self.readings[-1][1] - self.meter_at(begin)
         days = (end - begin) / DAY
+        # Two levels are both a little wrong. Only more than that says something.
+        blur = 2 * sqrt(2) * self.set.capacity * LEVEL_SIGMA / 100 if self.set.by_level else 0
         return {
             "percent": (actual / expected - 1) * 100,
             "actual": actual / days,
@@ -392,19 +449,22 @@ class Engine:
             "days": days,
             # A pot of tea on a summer day is no alarm.
             "high": actual > expected * (1 + self.set.high / 100)
-            and (actual - expected) / days * self.kwh_per_m3 > 10,
+            and (actual - expected) / days * self.kwh_per_m3 > 10
+            and actual - expected > blur,
         }
 
     # --- money ----------------------------------------------------------------
 
     @property
     def kwh_per_m3(self) -> float:
-        """Energy in one cubic metre."""
-        return self.set.kwh_per_m3 or self.factor * PROPANE_KWH_PER_LITER
+        """Energy in one cubic metre, or whatever the meter counts."""
+        return self.set.kwh_per_m3 or self.factor * self.set.kwh_per_liter
 
     def price(self, day: date) -> float | None:
         """Price per kWh on a day: entered, or taken from the last receipt."""
-        entered = [p for since, p in sorted(self.book.prices) if since <= day]
+        unit = self.set.kwh_per_liter if self.set.price_by_liter else 1
+        prices = [(since, p / unit) for since, p in sorted(self.book.prices)]
+        entered = [p for since, p in prices if since <= day]
         if entered:
             return entered[-1]
         paid = [f for f in self.fills if f.cost is not None and f.liters]
@@ -412,8 +472,8 @@ class Engine:
         if known:
             fill = known[-1]
             return fill.cost / fill.liters * self.factor / self.kwh_per_m3
-        if self.book.prices:
-            return min(self.book.prices)[1]
+        if prices:
+            return prices[0][1]
         return None
 
     def extra(self, day: date, gas: float) -> float:
@@ -447,7 +507,7 @@ class Engine:
                 "heat": heat,
                 # Heat that all homes got together, to find the own part.
                 "all": None if heat is None else kwh * self.set.heat_ratio / 100,
-                "co2": m3 * self.factor * PROPANE_CO2_PER_LITER,
+                "co2": m3 * self.factor * self.set.co2_per_liter,
                 "water": min(m3, self.model.base * min(1.0, share)) if self.model else 0.0,
             }
         return result

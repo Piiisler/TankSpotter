@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from .const import CUBIC, HOURS, LEVEL, LITERS
 from .entity import TankSpotterEntity
 from .manager import Manager, TankSpotterConfigEntry
 
@@ -28,6 +29,14 @@ class Description(SensorEntityDescription):
     digits: int = 2
     money: bool = False
     needs_area: bool = False
+
+
+# Class and unit of the meter, and the unit of the conversion.
+METERS = {
+    CUBIC: (Kind.GAS, UnitOfVolume.CUBIC_METERS, "L/m³"),
+    LITERS: (Kind.VOLUME, UnitOfVolume.LITERS, None),
+    HOURS: (Kind.DURATION, UnitOfTime.HOURS, "L/h"),
+}
 
 
 def _level(m: Manager) -> tuple[float, float] | None:
@@ -97,8 +106,6 @@ SENSORS = (
     ),
     Description(
         key="meter",
-        device_class=Kind.GAS,
-        native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
         state_class=State.TOTAL_INCREASING,
         suggested_display_precision=2,
         value=lambda m: m.shown(*m.engine.readings[-1]) if m.engine.readings else None,
@@ -121,7 +128,6 @@ SENSORS = (
     ),
     Description(
         key="factor",
-        native_unit_of_measurement="L/m³",
         entity_category=EntityCategory.DIAGNOSTIC,
         suggested_display_precision=2,
         value=lambda m: m.engine.factor,
@@ -135,7 +141,12 @@ async def async_setup_entry(
     """Add the sensors of one tank."""
     manager = entry.runtime_data
     async_add_entities(
-        TankSensor(manager, d) for d in SENSORS if not d.needs_area or manager.settings.area
+        TankSensor(manager, d)
+        for d in SENSORS
+        if (not d.needs_area or manager.settings.area)
+        # Without a meter there is nothing to show or to convert.
+        and not (d.key == "meter" and manager.count == LEVEL)
+        and not (d.key == "factor" and manager.count in (LEVEL, LITERS))
     )
 
 
@@ -149,6 +160,10 @@ class TankSensor(TankSpotterEntity, SensorEntity):
         self.entity_description = description
         if description.money:
             self._attr_native_unit_of_measurement = manager.hass.config.currency
+        if description.key == "meter":
+            self._attr_device_class, self._attr_native_unit_of_measurement, _ = METERS[manager.count]
+        if description.key == "factor":
+            self._attr_native_unit_of_measurement = METERS[manager.count][2]
 
     @property
     def native_value(self) -> float | date | datetime | None:

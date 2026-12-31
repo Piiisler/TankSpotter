@@ -4,6 +4,11 @@ from datetime import timedelta
 
 DOMAIN = "tankspotter"
 
+CONF_FUEL = "fuel"
+GAS, OIL = "gas", "oil"
+# What the meter counts. Gas is always cubic metres, older entries do not say so.
+CONF_COUNT = "count"
+CUBIC, LITERS, HOURS, LEVEL = "m3", "liters", "hours", "level"
 CONF_CAPACITY = "capacity"
 CONF_WARN = "warn_percent"
 CONF_METER = "meter_entity"
@@ -14,6 +19,9 @@ CONF_AREA = "area_percent"
 CONF_HEAT_RATIO = "heat_ratio"
 CONF_KWH = "kwh_per_m3"
 CONF_ANNUAL = "annual_kwh"
+CONF_ANNUAL_LITERS = "annual_liters"
+# Litres of oil the burner takes per hour.
+CONF_RATE = "liters_per_hour"
 CONF_HIGH = "high_percent"
 CONF_SURCHARGE = "surcharge_percent"
 
@@ -23,6 +31,7 @@ START_TIME = "start_time"
 START_METER = "start_meter"
 METER_NOW = "meter_now"
 START_LITERS = "start_liters"
+START_VOLUME = "start_volume"
 START_PRICE = "start_price"
 START_YEAR = "start_year"
 START_EXTRAS = "start_extras"

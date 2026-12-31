@@ -2,8 +2,20 @@
   "config": {
     "step": {
       "user": {
+        "title": "Was ist in deinem Tank?",
+        "description": "TankSpotter berechnet den Füllstand aus Lieferungen und Verbrauch. Es ist kein Messgerät, kein Gaswarner und kein Leckwarner.",
+        "menu_options": {
+          "gas": "Flüssiggas",
+          "oil": "Heizöl"
+        },
+        "menu_option_descriptions": {
+          "gas": "Propantank mit Gaszähler dahinter",
+          "oil": "Mit oder ohne Zähler"
+        }
+      },
+      "tank": {
         "title": "Schritt 1 von 6: Dein Tank",
-        "description": "TankSpotter berechnet den Füllstand aus Lieferungen und Gaszähler. Es ist kein Messgerät und kein Gaswarner.",
+        "description": "Die Angaben kannst du später jederzeit ändern.",
         "data": {
           "name": "Name",
           "capacity": "Tankgröße",
@@ -11,7 +23,7 @@
           "high_percent": "Warnen, wenn der Verbrauch höher ist um"
         },
         "data_description": {
-          "capacity": "Der ganze Tank, nicht die Füllgrenze. Steht auf dem Typenschild oder in deinem Vertrag",
+          "capacity": "Der ganze Tank, nicht die Füllgrenze. Steht auf dem Typenschild oder in deinen Unterlagen. Bei mehreren verbundenen Tanks zusammenzählen",
           "warn_percent": "Dann schaltet der Sensor „Füllstand niedrig“ ein",
           "high_percent": "Verglichen mit dem, was bei diesem Wetter zu erwarten wäre"
         }
@@ -54,9 +66,64 @@
           "start_liters": "Freiwillig, steht dann im Tankbuch"
         }
       },
+      "oil_count": {
+        "title": "Schritt 2 von 6: So wird gemessen",
+        "description": "Woher weiß TankSpotter, wie viel Öl du verbrauchst? Kennst du alle drei, nimm den Ölzähler.",
+        "menu_options": {
+          "oil_level": "Ich lese den Füllstand ab",
+          "oil_hours": "Betriebsstunden des Brenners",
+          "oil_liters": "Ölzähler in Litern"
+        },
+        "menu_option_descriptions": {
+          "oil_level": "Mit Peilstab, Schlauch oder Skala am Tank, ab und zu reicht",
+          "oil_hours": "Steht an der Heizung oder kommt als Sensor aus Home Assistant",
+          "oil_liters": "Zähler in der Ölleitung, von Hand oder als Sensor"
+        }
+      },
+      "oil_hours": {
+        "title": "Schritt 2 von 6: Betriebsstunden",
+        "description": "Mit Sensor läuft alles von allein, ohne trägst du die Stunden ab und zu in der Karte ein.",
+        "data": {
+          "meter_entity": "Sensor",
+          "meter_now": "Der Zähler zeigt jetzt",
+          "liters_per_hour": "Öl je Betriebsstunde"
+        },
+        "data_description": {
+          "meter_entity": "Leer lassen, wenn du von Hand einträgst. Es muss ein fortlaufender Zähler sein, kein Tageswert",
+          "meter_now": "Laut Anzeige an der Heizung. Leer lassen, wenn der Sensor denselben Wert zeigt",
+          "liters_per_hour": "Steht im Messprotokoll oder Wartungsbericht, bei einem Einfamilienhaus oft um 2 Liter. TankSpotter rechnet es mit jedem bekannten Füllstand genauer aus"
+        }
+      },
+      "oil_liters": {
+        "title": "Schritt 2 von 6: Ölzähler",
+        "description": "Mit Sensor läuft alles von allein, ohne trägst du den Zählerstand ab und zu in der Karte ein.",
+        "data": {
+          "meter_entity": "Sensor",
+          "meter_now": "Der Zähler zeigt jetzt"
+        },
+        "data_description": {
+          "meter_entity": "Leer lassen, wenn du von Hand einträgst. Es muss ein fortlaufender Zähler sein, kein Tageswert",
+          "meter_now": "Laut Zählwerk. Leer lassen, wenn der Sensor denselben Wert zeigt"
+        }
+      },
+      "oil_start": {
+        "title": "Schritt 3 von 6: Bekannter Füllstand",
+        "description": "Wie viel Öl war wann im Tank? Am einfachsten liest du jetzt ab und lässt das Datum stehen. Der Stand nach der letzten Lieferung geht auch.",
+        "data": {
+          "start_volume": "Öl im Tank",
+          "start_time": "Datum und Uhrzeit",
+          "start_liters": "Davon frisch geliefert",
+          "start_meter": "Zählerstand an diesem Tag"
+        },
+        "data_description": {
+          "start_volume": "Kennst du nur Prozent: Tankgröße mal Prozent geteilt durch 100",
+          "start_liters": "Freiwillig, nur wenn es der Stand nach einer Lieferung ist",
+          "start_meter": "Nur nötig, wenn das Datum nicht heute ist. Jetzt sind es {reading}"
+        }
+      },
       "weather": {
         "title": "Schritt 4 von 6: Wetter",
-        "description": "Freiwillig, aber sehr empfohlen: Je kälter es ist, desto mehr Gas braucht das Haus.",
+        "description": "Freiwillig, aber sehr empfohlen: Je kälter es ist, desto mehr verbraucht das Haus.",
         "data": {
           "temperature_entity": "Außentemperatur",
           "weather_entity": "Wetter"
@@ -98,17 +165,47 @@
           }
         }
       },
+      "oil_costs": {
+        "title": "Schritt 5 von 6: Verbrauch und Kosten",
+        "description": "Alles freiwillig. Mit dem Jahresverbrauch klappt die Prognose schon vom ersten Tag an.",
+        "data": {
+          "annual_liters": "Ölverbrauch im ganzen Jahr",
+          "price_ct": "Ölpreis"
+        },
+        "data_description": {
+          "annual_liters": "Ungefähr reicht, zum Beispiel die Liefermenge der letzten Jahre geteilt durch die Zahl der Jahre",
+          "price_ct": "Je Liter mit Steuern, das ist dieselbe Zahl wie Euro je 100 Liter. Leer lassen, wenn du den Preis lieber mit jeder Lieferung einträgst"
+        },
+        "sections": {
+          "extras": {
+            "name": "Weitere Heizkosten des ganzen Hauses",
+            "description": "Beträge für ein ganzes Jahr",
+            "data": {
+              "year": "Jahr der Abrechnung",
+              "billing": "Verbrauchsabrechnung",
+              "rental": "Gerätemiete",
+              "power": "Betriebsstrom",
+              "maintenance": "Wartung",
+              "other": "Sonstiges",
+              "surcharge_percent": "Oder pauschal als Aufschlag"
+            },
+            "data_description": {
+              "surcharge_percent": "Zählt nur, solange kein Betrag eingetragen ist"
+            }
+          }
+        }
+      },
       "own": {
         "title": "Schritt 6 von 6: Dein Anteil",
         "description": "Nur für Häuser mit mehreren Wohnungen, sonst einfach abschließen. TankSpotter schätzt damit deine eigenen Kosten.",
         "data": {
           "heat_entity": "Wärmezähler deiner Wohnung",
           "area_percent": "Dein Anteil an der Wohnfläche",
-          "heat_ratio": "Gemessene Wärme je kWh Gas"
+          "heat_ratio": "Gemessene Wärme je kWh Brennstoff"
         },
         "data_description": {
           "area_percent": "Deine Fläche geteilt durch die Fläche des Hauses",
-          "heat_ratio": "Wärme aller Wohnungen geteilt durch das Gas, beides steht auf der Heizkostenabrechnung. Sonst 45 lassen"
+          "heat_ratio": "Wärme aller Wohnungen geteilt durch die Energie von Gas oder Öl, beides steht auf der Heizkostenabrechnung. Sonst 45 lassen"
         }
       }
     },
@@ -116,7 +213,8 @@
       "future": "Das liegt in der Zukunft.",
       "meter_needed": "Für diesen Zeitpunkt fehlt der Zählerstand.",
       "meter_order": "Der Zählerstand passt nicht zu den Einträgen davor oder danach.",
-      "missing": "Diese Angabe fehlt noch."
+      "missing": "Diese Angabe fehlt noch.",
+      "too_much": "So viel passt nicht in den Tank."
     }
   },
   "entity": {
@@ -190,13 +288,16 @@
       "message": "TankSpotter ist nicht geladen."
     },
     "meter_jump": {
-      "message": "So viel Gas kann in dieser Zeit nicht verbraucht worden sein. Vielleicht vertippt?"
+      "message": "So viel kann in dieser Zeit nicht verbraucht worden sein. Vielleicht vertippt?"
     },
     "unknown_reading": {
       "message": "Diesen Zählerstand gibt es nicht mehr."
     },
     "last_reading": {
       "message": "Dieser Zählerstand wird noch für eine Lieferung gebraucht."
+    },
+    "no_meter": {
+      "message": "Dieser Tank läuft ohne Zähler. Trag stattdessen den Füllstand ein."
     }
   },
   "services": {
@@ -232,11 +333,11 @@
     },
     "set_meter": {
       "name": "Zählerstand eintragen",
-      "description": "Trägt den Stand des Gaszählers ein.",
+      "description": "Trägt den Stand des Zählers ein: Gaszähler, Ölzähler oder Betriebsstunden.",
       "fields": {
         "value": {
           "name": "Zählerstand",
-          "description": "In m³"
+          "description": "So, wie der Zähler zählt: m³, Liter oder Stunden"
         },
         "time": {
           "name": "Zeitpunkt",
@@ -267,7 +368,7 @@
       }
     },
     "swap_meter": {
-      "name": "Gaszähler getauscht",
+      "name": "Zähler getauscht",
       "description": "Zählt nach einem Zählertausch einfach weiter.",
       "fields": {
         "end": {
@@ -293,8 +394,11 @@
         "menu_options": {
           "tank": "Tank und Warnungen",
           "source": "Gaszähler",
+          "oil_hours": "Betriebsstunden",
+          "oil_liters": "Ölzähler",
           "weather": "Wetter und Außentemperatur",
           "price": "Gaspreis und Umrechnung",
+          "oil_price": "Ölpreis und Verbrauch",
           "year": "Weitere Heizkosten",
           "own": "Dein Anteil"
         }
@@ -308,7 +412,7 @@
           "high_percent": "Warnen, wenn der Verbrauch höher ist um"
         },
         "data_description": {
-          "capacity": "Der ganze Tank, nicht die Füllgrenze. Steht auf dem Typenschild oder in deinem Vertrag",
+          "capacity": "Der ganze Tank, nicht die Füllgrenze. Steht auf dem Typenschild oder in deinen Unterlagen. Bei mehreren verbundenen Tanks zusammenzählen",
           "warn_percent": "Dann schaltet der Sensor „Füllstand niedrig“ ein",
           "high_percent": "Verglichen mit dem, was bei diesem Wetter zu erwarten wäre"
         }
@@ -337,8 +441,34 @@
         },
         "title": "Zählerstand jetzt"
       },
+      "oil_hours": {
+        "title": "Betriebsstunden",
+        "description": "Dein Tankbuch bleibt erhalten, TankSpotter zählt mit der neuen Quelle weiter. Letzter bekannter Stand: {last}",
+        "data": {
+          "meter_entity": "Sensor",
+          "meter_now": "Der Zähler zeigt jetzt",
+          "liters_per_hour": "Öl je Betriebsstunde"
+        },
+        "data_description": {
+          "meter_entity": "Leer lassen, wenn du von Hand einträgst. Es muss ein fortlaufender Zähler sein, kein Tageswert",
+          "meter_now": "Nur nötig, wenn du die Quelle wechselst",
+          "liters_per_hour": "Steht im Messprotokoll oder Wartungsbericht, bei einem Einfamilienhaus oft um 2 Liter. TankSpotter rechnet es mit jedem bekannten Füllstand genauer aus"
+        }
+      },
+      "oil_liters": {
+        "title": "Ölzähler",
+        "description": "Dein Tankbuch bleibt erhalten, TankSpotter zählt mit der neuen Quelle weiter. Letzter bekannter Stand: {last}",
+        "data": {
+          "meter_entity": "Sensor",
+          "meter_now": "Der Zähler zeigt jetzt"
+        },
+        "data_description": {
+          "meter_entity": "Leer lassen, wenn du von Hand einträgst. Es muss ein fortlaufender Zähler sein, kein Tageswert",
+          "meter_now": "Nur nötig, wenn du die Quelle wechselst"
+        }
+      },
       "weather": {
-        "description": "Freiwillig, aber sehr empfohlen: Je kälter es ist, desto mehr Gas braucht das Haus.",
+        "description": "Freiwillig, aber sehr empfohlen: Je kälter es ist, desto mehr verbraucht das Haus.",
         "data": {
           "temperature_entity": "Außentemperatur",
           "weather_entity": "Wetter"
@@ -366,6 +496,21 @@
           "surcharge_percent": "Zählt nur, solange kein Betrag eingetragen ist"
         }
       },
+      "oil_price": {
+        "title": "Ölpreis und Verbrauch",
+        "description": "Ein neuer Preis gilt ab dem Datum. Ältere Preise bleiben für frühere Monate gespeichert.",
+        "data": {
+          "price_ct": "Ölpreis",
+          "since": "Gültig ab",
+          "annual_liters": "Ölverbrauch im ganzen Jahr",
+          "surcharge_percent": "Weitere Heizkosten als Aufschlag"
+        },
+        "data_description": {
+          "price_ct": "Je Liter mit Steuern, das ist dieselbe Zahl wie Euro je 100 Liter. Leer lassen, wenn du den Preis lieber mit jeder Lieferung einträgst",
+          "annual_liters": "Ungefähr reicht, zum Beispiel die Liefermenge der letzten Jahre geteilt durch die Zahl der Jahre",
+          "surcharge_percent": "Zählt nur, solange kein Betrag eingetragen ist"
+        }
+      },
       "year": {
         "title": "Weitere Heizkosten",
         "description": "Zu welchem Jahr gehören die Beträge?",
@@ -389,11 +534,11 @@
         "data": {
           "heat_entity": "Wärmezähler deiner Wohnung",
           "area_percent": "Dein Anteil an der Wohnfläche",
-          "heat_ratio": "Gemessene Wärme je kWh Gas"
+          "heat_ratio": "Gemessene Wärme je kWh Brennstoff"
         },
         "data_description": {
           "area_percent": "Deine Fläche geteilt durch die Fläche des Hauses",
-          "heat_ratio": "Wärme aller Wohnungen geteilt durch das Gas, beides steht auf der Heizkostenabrechnung. Sonst 45 lassen"
+          "heat_ratio": "Wärme aller Wohnungen geteilt durch die Energie von Gas oder Öl, beides steht auf der Heizkostenabrechnung. Sonst 45 lassen"
         },
         "title": "Dein Anteil"
       }
@@ -403,7 +548,7 @@
     },
     "error": {
       "meter_order": "Der Zählerstand passt nicht zu den Einträgen davor oder danach.",
-      "meter_jump": "So viel Gas kann in dieser Zeit nicht verbraucht worden sein. Vielleicht vertippt?",
+      "meter_jump": "So viel kann in dieser Zeit nicht verbraucht worden sein. Vielleicht vertippt?",
       "missing": "Diese Angabe fehlt noch."
     }
   },

@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen an TankSpotter. Die Versionen folgen [Semantic Ve
 
 ## [Unveröffentlicht]
 
+## [0.3.0] – 2026-12-31
+
+### Neu
+- **Heizöl:** TankSpotter führt jetzt auch Öltanks. Die Einrichtung fragt zuerst, ob Flüssiggas oder Heizöl im Tank ist.
+- Drei Wege, den Ölverbrauch zu erfassen: Füllstand ablesen (ganz ohne Zähler), Betriebsstunden des Brenners oder Ölzähler in Litern. Stunden und Liter gehen von Hand oder mit Sensor.
+- Bei Betriebsstunden rechnet TankSpotter aus bekannten Füllständen selbst aus, wie viele Liter der Brenner je Stunde braucht.
+- Ölpreis je Liter, Füllstände in Litern statt Prozent, Hinweis bei einer vergessenen Lieferung.
+
+### Geändert
+- Mit eingetragenem Jahresverbrauch gibt es die Prognose schon am ersten Tag.
+- Reicht der Zeitraum der Prognose über den Jahreswechsel, steht das Jahr dabei.
+
+Bestehende Gastanks laufen unverändert weiter.
+
 ## [0.2.1] – 2026-12-30
 
 ### Geändert
@@ -35,7 +49,8 @@ Alle nennenswerten Änderungen an TankSpotter. Die Versionen folgen [Semantic Ve
 
 - Erste Version: Füllstand aus Gaszähler und Lieferbelegen, Selbsteichung, Prognose, Verbrauch, Kosten, eigener Anteil, zwei Warnsensoren und Karte.
 
-[Unveröffentlicht]: https://github.com/Piiisler/TankSpotter/compare/0.2.1...HEAD
+[Unveröffentlicht]: https://github.com/Piiisler/TankSpotter/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/Piiisler/TankSpotter/releases/tag/0.3.0
 [0.2.1]: https://github.com/Piiisler/TankSpotter/releases/tag/0.2.1
 [0.2.0]: https://github.com/Piiisler/TankSpotter/releases/tag/0.2.0
 [0.1.0]: https://github.com/Piiisler/TankSpotter/commit/bb8dccf

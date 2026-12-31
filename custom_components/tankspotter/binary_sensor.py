@@ -31,7 +31,7 @@ class Low(TankSpotterEntity, BinarySensorEntity):
 
 
 class High(TankSpotterEntity, BinarySensorEntity):
-    """More gas than the weather explains. Not a gas detector."""
+    """More consumption than the weather explains. Not a gas or leak detector."""
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 

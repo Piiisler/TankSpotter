@@ -1,4 +1,4 @@
-"""Suggest gas meters, outdoor sensors and heat meters Home Assistant already has.
+"""Suggest meters, outdoor sensors and heat meters Home Assistant already has.
 
 The kind of an entity counts first, typical words in its id or name second.
 """
@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_conversion import VolumeConverter
 
-from .const import DOMAIN
+from .const import DOMAIN, LITERS
 
 OUTSIDE = r"aussen|außen|outdoor|outside|draussen|draußen|exterior|garten|balkon|terrasse"
 NOT_AIR = r"prognos|forecast|vorhersage|gefuehlt|gefühlt|apparent|feels|taupunkt|dew|min\b|max\b|_min|_max|vorlauf|wasser|water|boden|pool"
@@ -43,6 +43,23 @@ def find_meters(hass: HomeAssistant) -> list[State]:
             if kind == "gas" or named:
                 found.append((not named, bool(re.search(PERIOD, text)), text, state))
     return [f[-1] for f in sorted(found, key=lambda f: f[:3])]
+
+
+@callback
+def find_oil_meter(hass: HomeAssistant, count: str) -> str | None:
+    """An oil meter or the hours of a burner, if the name leaves no doubt."""
+    kinds, words = (
+        (("volume", "volume_storage"), r"(oel|öl|oil).?(z(ae|ä)hler|verbrauch|meter|consumption)")
+        if count == LITERS
+        else (("duration",), r"(brenner|burner).*(stunden|laufzeit|hours|runtime|time)|betriebsstunden")
+    )
+    for kind in kinds:
+        for state, text in _sensors(hass, kind):
+            if state.attributes.get("state_class") not in ("total", "total_increasing"):
+                continue
+            if re.search(words, text) and not re.search(PERIOD, text):
+                return state.entity_id
+    return None
 
 
 @callback
