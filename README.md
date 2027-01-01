@@ -28,6 +28,7 @@ Zähler gehen von Hand oder als Sensor in Home Assistant. Beim Öltank reicht au
 
 ## Was es kann
 
+- **Alles auf einen Blick:** ein Satz und vier farbige Kacheln für Füllstand, Reichweite, Verbrauch und Kosten
 - **Füllstand** in Prozent und Litern, mit ehrlicher Genauigkeit
 - **Prognose**, wann dein Warnstand erreicht ist. Sie weiß, dass im Januar mehr geheizt wird als im Mai
 - **Eicht sich selbst:** TankSpotter rechnet aus deinen Belegen aus, wie viele Liter in einem m³ Gas stecken oder in einer Betriebsstunde durch den Brenner gehen
@@ -61,7 +62,7 @@ Oder von Hand: **Einstellungen › Marketplace › Über Link hinzufügen**, `Pi
 5. **Kosten:** Preis, Jahresverbrauch und weitere Heizkosten (freiwillig)
 6. **Dein Anteil:** nur für Häuser mit mehreren Wohnungen (freiwillig)
 
-Danach im Dashboard die Karte **TankSpotter** hinzufügen (`type: custom:tankspotter-card`). Alle Angaben änderst du später über **Konfigurieren** an der Integration.
+Danach im Dashboard die Karte **TankSpotter** hinzufügen (`type: custom:tankspotter-card`). Am schönsten sieht sie in voller Breite aus. Ohne die Kacheln geht es auch: `tiles: false`. Alle Angaben änderst du später über **Konfigurieren** an der Integration.
 
 ## Im Alltag
 

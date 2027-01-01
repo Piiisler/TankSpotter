@@ -1,11 +1,12 @@
 /* TankSpotter card: level, consumption, costs and deliveries of one tank.
  * type: custom:tankspotter-card
- * Optional: title, entry_id (only needed with more than one tank) */
+ * Optional: title, entry_id (only needed with more than one tank), tiles: false (without headline and tiles) */
 const TEXT = {
   de: {
     tabs: { now: "Übersicht", use: "Verbrauch", cost: "Kosten", book: "Tankbuch" }, of: (a, b) => `etwa ${a} von ${b} Litern`, setup: "TankSpotter ist noch nicht eingerichtet oder startet gerade.",
     perDay: "Verbrauch", lDay: (n) => `${n} Liter am Tag`, week: "Letzte 7 Tage", reach: (p) => `${p} % erreicht`, between: (a, b) => `zwischen ${a} und ${b}`, reached: "Jetzt", never: "Noch nicht absehbar",
     meter: "Zählerstand", conv: "Umrechnung", lm3: (n) => `${n} Liter je m³`, own: "Aus deinen Belegen berechnet", guess: "Angenommen, wird ab der zweiten Lieferung genauer", low: "Füllstand niedrig", high: (n) => `${n} % mehr Verbrauch, als das Wetter erklärt`, highNote: "TankSpotter ist kein Gaswarner. Bei Gasgeruch sofort raus und Hilfe rufen.",
+    topline: (n) => [`${n} ist zu `, " voll"], headNone: (n) => `${n}: Füllstand noch unbekannt`, tank: "Der Gastank", lit: "Liter", litDay: "Liter am Tag", kLevel: "Füllstand", kReach: "Reicht noch", kYear: "Kosten im Jahr", kUse: "Verbrauch im Jahr", inTank: "Im Tank", exact: "Genauigkeit", until: (p) => `Bis ${p} %`, span: "Spanne", to: (a, b) => `${a} bis ${b}`, dayN: (n) => (n === 1 ? "Tag" : "Tage"), expect: "Erwartet", odd: "Auffällig", yes: "Ja, bitte prüfen", no: "Nein", inMonth: (m) => `Im ${m}`, mineShort: "Dein Anteil", nowLow: "Nachfüllen", warnAt: "Warnstand",
     curve: "Füllstand", past: "berechnet", ahead: "Prognose", warn: "Warnstand", enter: "Eintragen", addFill: "Beleg", addMeter: "Zählerstand",
     units: { liters: "Liter", m3: "m³", kwh: "kWh" }, year: "Jahr", before: "Vorjahr", days: "Tage", total: "Gesamt", month: "Pro Monat", none: "Für dieses Jahr gibt es noch keine Werte.", temp: "Verbrauch und Außentemperatur", tempNote: "Jeder Punkt ist ein Tag, die Linie ist das, was TankSpotter erwartet.", noTemp: "Dafür braucht TankSpotter einen Außensensor oder das Wetter und ein paar Tage Geduld. Beides wählst du unter „Einstellungen“ im Tankbuch aus.", dayL: "Liter am Tag", season: "Heizperiode", seasonNote: "Juli bis Juni", co2: "CO₂", part: (n) => `${n} Tage erfasst`,
     gas: "Gas", extra: "Weitere Heizkosten", all: "Zusammen", perKwh: "Alles in allem je kWh", mine: "Dein Anteil (geschätzt)", mineNote: "Ersetzt keine Heizkostenabrechnung", noPrice: "Trag einen Gaspreis ein, dann rechnet TankSpotter die Kosten aus.", editCost: "Preise und Nebenkosten",
@@ -16,7 +17,7 @@ const TEXT = {
     e: { future: "Das liegt in der Zukunft.", meter_order: "Der Zählerstand passt nicht zu den Einträgen davor oder danach.", meter_jump: "So viel kann in dieser Zeit nicht verbraucht worden sein. Vielleicht vertippt?", percent_needed: "Der Füllstand danach fehlt noch.", meter_needed: "Für diesen Zeitpunkt fehlt der Zählerstand.", last_reading: "Dieser Zählerstand wird noch für eine Lieferung gebraucht.", last_fill: "Ein bekannter Füllstand muss bleiben.", unauthorized: "Das dürfen nur Administratoren.", number: "Bitte Zahlen prüfen.", failed: "Das hat nicht geklappt.", no_meter: "Dieser Tank läuft ohne Zähler.", too_much: "So viel passt nicht in den Tank." },
     /* Only what is different with heating oil */
     oil: {
-      highNote: "TankSpotter ist kein Leckwarner. Riecht es nach Öl oder siehst du Ölspuren, hol bitte einen Fachbetrieb.", gas: "Heizöl", noPrice: "Trag einen Ölpreis ein, dann rechnet TankSpotter die Kosten aus.", after: (n) => `danach ${n} Liter`,
+      tank: "Der Öltank", highNote: "TankSpotter ist kein Leckwarner. Riecht es nach Öl oder siehst du Ölspuren, hol bitte einen Fachbetrieb.", gas: "Heizöl", noPrice: "Trag einen Ölpreis ein, dann rechnet TankSpotter die Kosten aus.", after: (n) => `danach ${n} Liter`,
       lm3: (n) => `${n} Liter je Stunde`, guess: "Angenommen. Trag unter „Beleg“ ab und zu ein, wie viel im Tank ist, dann wird es genauer", silent: (n) => `Der Zähler meldet seit ${n} Tagen nichts`,
       f: { percent: "Liter im Tank danach", percentHint: "Freiwillig, macht die Rechnung genauer", price: "Ölpreis in ct je Liter", meter: "Zählerstand", valueHint: "Gern mit Nachkommastellen" },
     },
@@ -26,6 +27,7 @@ const TEXT = {
     tabs: { now: "Overview", use: "Consumption", cost: "Costs", book: "Book" }, of: (a, b) => `about ${a} of ${b} litres`, setup: "TankSpotter is not set up yet or still starting.",
     perDay: "Consumption", lDay: (n) => `${n} litres per day`, week: "Last 7 days", reach: (p) => `${p} % reached`, between: (a, b) => `between ${a} and ${b}`, reached: "Now", never: "Not foreseeable yet",
     meter: "Meter", conv: "Conversion", lm3: (n) => `${n} litres per m³`, own: "Calculated from your receipts", guess: "Assumed, gets better from the second delivery on", low: "Level low", high: (n) => `${n} % more consumption than the weather explains`, highNote: "TankSpotter is no gas detector. If you smell gas, get out and call for help.",
+    topline: (n) => [`${n} is `, " full"], headNone: (n) => `${n}: level not known yet`, tank: "The gas tank", lit: "litres", litDay: "litres per day", kLevel: "Level", kReach: "Lasts for", kYear: "Costs this year", kUse: "Used this year", inTank: "In the tank", exact: "Accuracy", until: (p) => `Down to ${p} %`, span: "Range", to: (a, b) => `${a} to ${b}`, dayN: (n) => (n === 1 ? "day" : "days"), expect: "Expected", odd: "Unusual", yes: "Yes, please check", no: "No", inMonth: (m) => `In ${m}`, mineShort: "Your part", nowLow: "Refill", warnAt: "Warning level",
     curve: "Level", past: "calculated", ahead: "forecast", warn: "warning level", enter: "Enter", addFill: "Receipt", addMeter: "Meter",
     units: { liters: "Litres", m3: "m³", kwh: "kWh" }, year: "Year", before: "Year before", days: "days", total: "Total", month: "Per month", none: "No values for this year yet.", temp: "Consumption and outdoor temperature", tempNote: "Each dot is a day, the line is what TankSpotter expects.", noTemp: "TankSpotter needs an outdoor sensor or the weather for this, and a few days. Choose both under “Settings” in the book.", dayL: "Litres per day", season: "Heating season", seasonNote: "July to June", co2: "CO₂", part: (n) => `${n} days recorded`,
     gas: "Gas", extra: "Other heating costs", all: "Together", perKwh: "All in all per kWh", mine: "Your part (estimated)", mineNote: "Does not replace a heating bill", noPrice: "Enter a gas price and TankSpotter calculates the costs.", editCost: "Prices and other costs",
@@ -35,14 +37,14 @@ const TEXT = {
     kinds: { billing: "Billing service", rental: "Meter rental", power: "Electricity", maintenance: "Maintenance", other: "Other" },
     e: { future: "That is in the future.", meter_order: "The reading does not fit the entries before or after it.", meter_jump: "That much cannot have been used in this time. Maybe a typo?", percent_needed: "The level afterwards is missing.", meter_needed: "The meter reading for that moment is missing.", last_reading: "This reading is still needed for a delivery.", last_fill: "One known level has to stay.", unauthorized: "Only administrators may do this.", number: "Please check the numbers.", failed: "That did not work.", no_meter: "This tank has no meter.", too_much: "That much does not fit into the tank." },
     oil: {
-      highNote: "TankSpotter is no leak detector. If you smell oil or see traces of it, please call a specialist.", gas: "Heating oil", noPrice: "Enter an oil price and TankSpotter calculates the costs.", after: (n) => `then ${n} litres`,
+      tank: "The oil tank", highNote: "TankSpotter is no leak detector. If you smell oil or see traces of it, please call a specialist.", gas: "Heating oil", noPrice: "Enter an oil price and TankSpotter calculates the costs.", after: (n) => `then ${n} litres`,
       lm3: (n) => `${n} litres per hour`, guess: "Assumed. Enter now and then under “Receipt” how much is in the tank and it gets better", silent: (n) => `The meter has been silent for ${n} days`,
       f: { percent: "Litres in the tank afterwards", percentHint: "Optional, makes the calculation more precise", price: "Oil price in ct per litre", meter: "Meter", valueHint: "Decimals are welcome" },
     },
     level: { addMeter: "Level", last: "Last read off", levels: "Levels read off", doubtful: "More oil than before. Is a delivery missing?", f: { value: "How many litres are in the tank?", valueHint: "From the dipstick, the tube or the scale on the tank" } },
   },
 };
-const BLUE = "#3f8cff", AMBER = "#ffb02e", GREEN = "#30d158", RED = "#ff5d6c", GREY = "#8e8e93";
+const BLUE = "#3f8cff", AMBER = "#ffb02e", GREEN = "#30d158", RED = "#ff5d6c", GREY = "#8e8e93", ORANGE = "#ff9f4a", VIOLET = "#bf6bf5";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const CSS = `
@@ -65,6 +67,11 @@ a.pill{color:inherit;text-decoration:none}.pill{border:1px solid var(--line);bor
 .li button{display:flex;width:100%;justify-content:space-between;gap:12px;align-items:center;text-align:left}.warn{color:${AMBER}}
 .fo{padding:4px 16px 16px}.f{display:block;margin-top:14px}.f b{display:block;font-size:.92rem}.f em{display:block;font-style:normal;color:var(--dim);font-size:.82rem}.f input,.f select{width:100%;height:42px;margin-top:6px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--fill);font-size:16px}.f option{color:#111;background:#fff}
 .zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:end}.fehl{margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid ${RED};color:${RED}}h4{margin:20px 0 0;font-size:.95rem}
+h1{margin:2px 0 16px;font-size:2rem;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--primary-text-color)}h1 span,.ka>b{color:color-mix(in srgb,var(--c) 82%,var(--primary-text-color))}
+.kas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.ka{--c:${GREY};display:flex;flex-direction:column;justify-content:flex-start;min-width:0;padding:16px 18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 23%,transparent),color-mix(in srgb,var(--c) 4%,transparent) 70%),var(--ha-card-background,var(--card-background-color,#1c1c1e));color:var(--primary-text-color);font-size:14px;line-height:1.35}
+.ka em{display:flex;align-items:center;gap:8px;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}.ka em::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--c)}.ka>b{display:block;margin:6px 0 8px;font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.02em;white-space:nowrap}.ka>b small{font-size:17px}
+.ka>span{display:flex;gap:10px;padding:2px 0;color:var(--dim)}.ka>span>i{flex:1;font-style:normal}.ka>span>b{text-align:right;font-weight:700;color:var(--primary-text-color)}.ka>span>b.rot{color:${RED}}
+@container (max-width:760px){h1{font-size:1.65rem}.kas{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ka{padding:13px 14px}.ka>b{font-size:31px;margin:5px 0 4px}.ka>b small{font-size:15px}.ka>span{font-size:13px;gap:6px}}
 @container (max-width:460px){.wahl{gap:6px}.wahl .pill{padding:0 11px;font-size:.82rem}.zwei{grid-template-columns:1fr}.kz{gap:8px}.kz div{padding:9px 10px}.kz b{font-size:1.02rem}.kopf .pill span{display:none}.kopf .pill{padding:0 9px}}`;
 
 /* "2.450" is two thousand in German, "4321.75" and "4321,75" are decimals everywhere */
@@ -137,7 +144,7 @@ class TankSpotterCard extends HTMLElement {
   _html(body) {
     const d = this._d, t = this._t;
     const sub = d?.liters != null ? t.of(this._n(d.liters), this._n(d.capacity)) : "";
-    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card><div class="kopf"><ha-icon icon="${this._oil ? "mdi:barrel" : "mdi:propane-tank"}"></ha-icon><div class="t"><b>${esc(this._c.title || d?.name || "TankSpotter")}</b><span class="dim">${sub}</span></div>${d && !this._form ? `<button class="pill" data-do="meter" aria-label="${t.addMeter}"><ha-icon icon="${this._level ? "mdi:waves-arrow-up" : "mdi:counter"}"></ha-icon><span>${t.addMeter}</span></button><button class="pill" data-do="fill" aria-label="${t.addFill}"><ha-icon icon="mdi:receipt-text-plus-outline"></ha-icon><span>${t.addFill}</span></button>` : ""}</div>${body}</ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${CSS}</style>${d && !this._form && this._c.tiles !== false ? this._top() : ""}<ha-card><div class="kopf"><ha-icon icon="${this._oil ? "mdi:barrel" : "mdi:propane-tank"}"></ha-icon><div class="t"><b>${esc(this._c.title || d?.name || "TankSpotter")}</b><span class="dim">${sub}</span></div>${d && !this._form ? `<button class="pill" data-do="meter" aria-label="${t.addMeter}"><ha-icon icon="${this._level ? "mdi:waves-arrow-up" : "mdi:counter"}"></ha-icon><span>${t.addMeter}</span></button><button class="pill" data-do="fill" aria-label="${t.addFill}"><ha-icon icon="mdi:receipt-text-plus-outline"></ha-icon><span>${t.addFill}</span></button>` : ""}</div>${body}</ha-card>`;
   }
   _draw() {
     if (!this._d) return;
@@ -147,6 +154,20 @@ class TankSpotterCard extends HTMLElement {
     this._html(`<div class="wahl">${Object.entries(t.tabs).map(([k, v]) => `<button class="pill" data-do="tab" data-v="${k}" aria-pressed="${this._tab === k}">${v}</button>`).join("")}</div>${this[`_tab_${this._tab}`]()}`);
   }
   _row(a, b, sub, right, cls = "") { return `<div class="z ${cls}"><div>${cls === "sum" ? `<b>${a}</b>` : a}${sub ? `<span class="dim">${sub}</span>` : ""}</div><div>${b}${right ? `<span class="dim">${right}</span>` : ""}</div></div>`; }
+
+  /* --- headline and tiles --- */
+  _top() {
+    const d = this._d, t = this._t, p = d.percent, r = d.reach, low = p != null && p <= d.warn, name = this._c.title ? esc(this._c.title) : t.tank;
+    const color = p == null ? GREY : low ? RED : p <= d.warn + 10 ? AMBER : GREEN, short = { day: "2-digit", month: "2-digit" }, L = t.lit;
+    const head = p == null ? t.headNone(name) : t.topline(name).join(`<span style="--c:${color}">${this._n(p)} %</span>`);
+    const tile = (tab, c, label, value, unit, rows) => `<button class="ka" data-do="tab" data-v="${tab}" style="--c:${c}"><em>${label}</em><b>${value}${unit ? ` <small>${unit}</small>` : ""}</b>${rows.filter(Boolean).map(([a, b, bad]) => `<span><i>${a}</i><b${bad ? ' class="rot"' : ""}>${b}</b></span>`).join("")}</button>`;
+    const today = this._local(Date.now() / 1000).slice(0, 10), days = r.likely ? Math.max(0, Math.round((Date.parse(r.likely) - Date.parse(today)) / 864e5)) : null, far = (v) => this._date(v, v.slice(0, 4) === today.slice(0, 4) || days < 300 ? short : { ...short, year: "2-digit" });
+    const u = d.unusual;
+    /* The running year and month, whatever year is chosen below */
+    const y = today.slice(0, 4), keys = this._keys(y), money = d.price != null, m = d.months[today.slice(0, 7)], month = this._date(today, { month: "long" }), own = this._sum(keys, "own_cost"), all = this._sum(keys, money ? "cost" : "liters");
+    return `<h1>${head}</h1><div class="kas">${tile("now", color, t.kLevel, p == null ? "–" : this._n(p), p == null ? "" : "%", [[t.inTank, d.liters == null ? "–" : `${this._n(d.liters)} ${L}`], p != null && [t.exact, `± ${this._n(Math.max(1, d.spread || 0))} %`]])}${tile("now", low ? RED : days != null && days < 21 ? AMBER : BLUE, t.kReach, low ? t.nowLow : days == null ? "–" : this._n(days), low || days == null ? "" : t.dayN(days), low ? [[t.warnAt, `${this._n(d.warn)} %`]] : [[t.until(this._n(d.warn)), r.likely ? far(r.likely) : t.never], r.early && r.late && r.early !== r.late && [t.span, t.to(far(r.early), far(r.late))]])}${tile("use", u?.high ? RED : ORANGE, t.perDay, d.per_day == null ? "–" : this._n(d.per_day), d.per_day == null ? "" : t.litDay, [u && [t.expect, `${this._n(u.expected * d.factor)} ${L}`], u && [t.odd, u.high ? t.yes : t.no, u.high]])}${tile(money ? "cost" : "use", VIOLET, money ? t.kYear : t.kUse, all == null ? "–" : this._n(all), all == null ? "" : money ? this._sign : L, [m && [t.inMonth(month), money ? this._money(m.cost, 0) : `${this._n(m.liters)} ${L}`], money && own != null && [t.mineShort, `≈ ${this._money(own, 0)}`]])}</div>`;
+  }
+  get _sign() { return (0).toLocaleString(this._lang, { style: "currency", currency: this._d.currency || "EUR", maximumFractionDigits: 0 }).replace(/[\d\s\u00a0]/g, ""); }
 
   /* --- overview --- */
   _tab_now() {

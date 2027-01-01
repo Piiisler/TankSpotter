@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an TankSpotter. Die Versionen folgen [Semantic Ve
 
 ## [Unveröffentlicht]
 
+## [0.4.0] – 2027-01-01
+
+### Neu
+- **Alles auf einen Blick:** Über der Karte stehen jetzt ein Satz wie „Der Gastank ist zu 75 % voll“ und vier farbige Kacheln: Füllstand, Reichweite, Verbrauch und Kosten im Jahr. Ohne Preis zeigt die vierte Kachel die verbrauchten Liter.
+- Grün, Gelb und Rot richten sich nach deinem Warnstand. Ist der Verbrauch auffällig, wird seine Kachel rot.
+- Ein Tipp auf eine Kachel öffnet den passenden Reiter.
+- Wer es lieber wie bisher hat, schreibt `tiles: false` in die Einstellungen der Karte.
+
 ## [0.3.0] – 2026-12-31
 
 ### Neu
@@ -49,7 +57,8 @@ Bestehende Gastanks laufen unverändert weiter.
 
 - Erste Version: Füllstand aus Gaszähler und Lieferbelegen, Selbsteichung, Prognose, Verbrauch, Kosten, eigener Anteil, zwei Warnsensoren und Karte.
 
-[Unveröffentlicht]: https://github.com/Piiisler/TankSpotter/compare/0.3.0...HEAD
+[Unveröffentlicht]: https://github.com/Piiisler/TankSpotter/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/Piiisler/TankSpotter/releases/tag/0.4.0
 [0.3.0]: https://github.com/Piiisler/TankSpotter/releases/tag/0.3.0
 [0.2.1]: https://github.com/Piiisler/TankSpotter/releases/tag/0.2.1
 [0.2.0]: https://github.com/Piiisler/TankSpotter/releases/tag/0.2.0

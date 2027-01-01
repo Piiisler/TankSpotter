@@ -28,6 +28,7 @@ Meters work by hand or as a sensor in Home Assistant. For an oil tank a dipstick
 
 ## What it does
 
+- **Everything at a glance:** one sentence and four coloured tiles for level, range, consumption and costs
 - **Level** in percent and litres, with an honest accuracy
 - **Forecast** of the day your warning level is reached. It knows that January needs more gas than May
 - **Calibrates itself:** It finds out from your receipts how many litres are in one m³ of gas or pass the burner in one hour
@@ -61,7 +62,7 @@ Or by hand: **Settings › Marketplace › Add from link**, enter `Piiisler/Tank
 5. **Costs:** price, yearly consumption and other heating costs (optional)
 6. **Your part:** only for houses with several homes (optional)
 
-Then add the card **TankSpotter** to a dashboard (`type: custom:tankspotter-card`). You can change everything later with **Configure**.
+Then add the card **TankSpotter** to a dashboard (`type: custom:tankspotter-card`). It looks best in full width. If you prefer it without the tiles: `tiles: false`. You can change everything later with **Configure**.
 
 ## Everyday use
 
